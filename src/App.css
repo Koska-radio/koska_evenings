@@ -5,7 +5,6 @@
 
 /* Z-index hierarchy:
  * 1000: .navbar - Top navigation bar
- * 10: .koska-logo, .systm-logo - Logo elements
  * 1: .main-container - Main content wrapper
  * -1: .background-logo-container - Background elements
  */
@@ -179,34 +178,6 @@
   height: 20px;
   animation: spin 1s linear infinite;
   margin: auto;
-}
-
-/* ==========================================
-   MARQUEE CONTAINER
-   ========================================== */
-
-.marquee-container {
-  flex: 1;
-  overflow: hidden;
-}
-
-/* ==========================================
-   LOGOS
-   ========================================== */
-
-.koska-logo {
-  width: auto;
-  height: 2rem;
-  margin: 0;
-  z-index: 10;
-}
-
-.systm-logo {
-  width: auto;
-  height: 2rem;
-  margin: 0;
-  z-index: 10;
-  filter: invert(1);
 }
 
 /* ==========================================
