@@ -1,7 +1,7 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-28** (no code changes since 2026-11-15). The evenings.fm
+Last verified against the code on **2026-12-28** (Phase 1 complete on branch `phase-1-housekeeping`). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
 
 ---
@@ -20,7 +20,7 @@ toward the target architecture. These are the only project docs:
 | `CLAUDE.md` (this file) | **Single guide** to the current code, rules, evenings essentials and known issues | Current |
 | `.github/evenings_API_docs.md` | **Canonical evenings.fm API reference** for this project (endpoints, fields, rate limits, player and schedule patterns) | Verified 2026-12-28 |
 | `.github/system-design.md` | **Target architecture.** What we're building and why | Agreed, pre-implementation (2026-11-14; API corrections 2026-12-28) |
-| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Not started (aligned with the API guide 2026-12-28) |
+| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0–1 done 2026-12-28 (aligned with the API guide) |
 
 `.github/copilot-instructions.md` is only a pointer to this file; don't add guidance there.
 If these docs disagree, **stop and ask**. Don't pick one silently. For anything about the evenings
@@ -56,26 +56,19 @@ npm run format                   # prettier --write .
 - `/.netlify/functions/*` only exists under `netlify dev` or on Netlify. Under `npm start`, the Archive page fails to load tracks. That's expected.
 - Netlify CLI is installed globally (`netlify-cli` 23.x). Local Node is v25. Netlify's build Node version is **not pinned** (no `.nvmrc` / `NODE_VERSION`).
 - Deployment is Netlify only.
-- To check a production build without touching the tracked `build/` folder: `BUILD_PATH=<scratch dir> npm run build`.
-- **Current test state:** `src/App.test.js` is the CRA default ("learn react") and **fails**, but not on
-  that assertion. The suite crashes at import with `Cannot find module 'react-router-dom'`. Phase 1 replaces it.
-  `npm run build` passes (main JS ≈ 79 kB gzipped).
-- **Jest gotchas (verified 2026-12-28).** CRA 5 ships **Jest 27**, which ignores `package.json` `exports` maps.
-  1. **react-router 7** (installed 7.6.3) can't be resolved. Add to `package.json`:
-     ```json
-     "jest": { "moduleNameMapper": {
-       "^react-router-dom$": "<rootDir>/node_modules/react-router-dom/dist/index.js",
-       "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js",
-       "^react-router$": "<rootDir>/node_modules/react-router/dist/development/index.js"
-     } }
-     ```
-  2. **react-router 7 needs `TextEncoder`**, which jsdom lacks. Polyfill it in `src/setupTests.js`, not in the test
-     file, because ES imports are hoisted above inline code:
-     `const { TextEncoder, TextDecoder } = require("util"); Object.assign(global, { TextEncoder, TextDecoder });`
-  3. **axios 1.x** is ESM at its `main` entry, so a real `require('axios')` throws `SyntaxError: Cannot use import
-     statement`. Always mock it with a factory: `jest.mock('axios', () => ({ get: jest.fn() }))`.
-
-  With these three in place, a smoke test that renders `<App />` (fetch and axios mocked) passes. Phase 1 needs them.
+- `build/` is gitignored (since Phase 1). `BUILD_PATH=<scratch dir> npm run build` still keeps a check build out of the working tree.
+- **Test state:** `src/App.test.js` is a smoke test: it renders `<App />` with fetch and axios mocked and
+  checks the nav links. It passes. `npm run build` passes (main JS ≈ 79 kB gzipped). Each run prints a
+  harmless `ReactDOMTestUtils.act is deprecated` warning: RTL 13 is older than React 18.3. The fix is an
+  `@testing-library/react` upgrade, which is a dependency change (not in any phase).
+- **Jest setup (in place since Phase 1).** CRA 5 ships **Jest 27**, which ignores `package.json` `exports` maps.
+  1. **react-router 7** can't be resolved, so `package.json` `jest.moduleNameMapper` maps `react-router-dom`,
+     `react-router/dom` and `react-router` to their `dist` files. If a react-router upgrade moves those
+     files, update the paths.
+  2. **react-router 7 needs `TextEncoder`**, which jsdom lacks. It's polyfilled in `src/setupTests.js`, which runs
+     before every test file. A polyfill inside a test file would run too late, because imports are hoisted.
+  3. **axios 1.x** is ESM at its `main` entry, so a real `require('axios')` throws `SyntaxError`. Always mock it
+     **with a factory**: `jest.mock('axios', () => ({ get: jest.fn() }))`. A bare `jest.mock('axios')` loads the real file.
 
 ---
 
@@ -114,27 +107,27 @@ npm run format                   # prettier --write .
 │   ├── getAllTracks.jsx           # calls /.netlify/functions/getTracks, maps fields
 │   ├── *.css                      # one global stylesheet per component (see §3.5)
 │   ├── images/                    # 4 images, ~1 MB, all in use
-│   ├── App.test.js                # broken CRA default test
-│   └── setupTests.js              # jest-dom
-├── build/                         # 17 files still TRACKED in git (Phase 1 untracks it)
+│   ├── App.test.js                # App smoke test (fetch + axios mocked)
+│   └── setupTests.js              # jest-dom + TextEncoder polyfill
+├── build/                         # local build output, gitignored
 ├── .env                           # local secrets, gitignored. NEVER read it out or commit it
 └── .netlify/                      # local Netlify CLI state, gitignored
 ```
 
 **Git:** remote `github.com/Koska-radio/koska_evenings`. Branches `NewPages` (deploy branch,
-auto-publishes) and `main`. Last commit `2611684`.
+auto-publishes) and `main`. `NewPages` is at `2611684`.
 
-As of 2026-12-28, `NewPages` has **uncommitted** changes from the 2026-11-15 cleanup (see "Legacy" at
-the end): removed deps, scripts and unused media, dead CSS, and the pointer `copilot-instructions.md`.
-**Keep them.** Decision D0: the owner chose to keep the cleanup and drop the old uncommitted Archive
-edits, so `src/Archive.*` and `src/getAllTracks.jsx` match the commit.
+Phase 1 lives on branch **`phase-1-housekeeping`** (off `NewPages`, not yet merged as of 2026-12-28). It
+commits:
+- the 2026-11-15 cleanup;
+- the docs;
+- untracking of `build/` and `.DS_Store`;
+- the test baseline;
+- the `EVENINGS_API_*` fallback.
 
-Phase 1 commits the cleanup on its branch. The dropped Archive edits (card-wide link, `published === true`,
-debug logs) are recoverable from `git stash` (`D0 (2026-12-28): …`). Don't re-apply them unless asked.
-
-Untracked:
-- the docs (this file, `.github/{evenings_API_docs,system-design,koska-implementation-plan}.md`);
-- `.claude/`, Claude Code's local settings, which shouldn't be committed.
+Decision D0 dropped the old uncommitted Archive edits (card-wide link, `published === true`, debug logs).
+They're recoverable from `git stash` (`D0 (2026-12-28): …`). Don't re-apply them unless asked.
+`.claude/` (Claude Code's local settings) is gitignored.
 
 ---
 
@@ -175,7 +168,7 @@ The navbar (all pages) contains: logo (`koska.webp`), NavLinks Home/Gallery/Arch
 | `KoskaRadioMarquee` | `name` repeated 3× in a CSS marquee | Renders a "Loading…" div in the navbar |
 | `ScheduleItem` | Props `time, title, artist, description, genres, links{type:url}`; click to expand | Renders `{title} w/ {artist}` (breaks if `artist` is empty). Link icons: soundcloud/instagram/spotify/website, default `→` |
 | `Archive` | Grid of `div.track-item` cards: cover, title, `duration`, `listens` plays. Only the hover overlay `a.play-overlay` is a link (to `weblink`) | `duration` is raw **seconds** (unformatted). `.play-overlay` is also defined in `ArtistImage.css` (class collision) |
-| `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink = url \|\| https://evenings.fm/koska-radio/tracks/<id>` (an empty-string `url` falls back too). Keeps `published !== false` | `console.log`s the **raw first track** (including file URLs) in the browser console |
+| `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink = url \|\| https://evenings.fm/koska-radio/tracks/<id>` (an empty-string `url` falls back too). Keeps `published !== false` | Function returns raw tracks, including file URLs (Phase 5 whitelists fields) |
 | `ArtistInfo` | Hardcoded SYSTM showcase text + 3 links | Replaced by content store in Phase 7 |
 | `Footer` | Static "About Us" copy + `koska copy.jpg` | |
 
@@ -185,7 +178,7 @@ The navbar (all pages) contains: logo (`koska.webp`), NavLinks Home/Gallery/Arch
   `SECRETS_SCAN_OMIT_KEYS = "REACT_APP_API_URL"` (intentional, see §8.2). Long-cache headers for
   `/static/*`, `/videos/*`, `/*.js`, `/*.css`, `/*.woff2`; `index.html` no-cache. SPA catch-all redirect.
 - **`netlify/functions/getTracks.js`** is Lambda-style (`exports.handler`), uses `axios`.
-  It reads `process.env.REACT_APP_API_KEY` and `REACT_APP_API_URL` (default `https://api.evenings.co/v1`)
+  It reads `EVENINGS_API_KEY ?? REACT_APP_API_KEY` and `EVENINGS_API_URL ?? REACT_APP_API_URL` (default `https://api.evenings.co/v1`; the `REACT_APP_*` names are a deprecated fallback, D4)
   and calls `GET ${apiUrl}/tracks/` once. It returns the raw JSON array with `Access-Control-Allow-Origin: *`,
   passes the upstream status through on error, and sets **no cache headers**.
 - Env vars must have the **Functions** scope in the Netlify UI. Vars in `netlify.toml` are not visible to functions.
@@ -214,7 +207,7 @@ The navbar (all pages) contains: logo (`koska.webp`), NavLinks Home/Gallery/Arch
 | `src/images/schedule_background.png` | `ArtistImage` offline fallback | 455 KB |
 | `src/images/koska copy.jpg` | `Footer` | 254 KB |
 
-Every media file in `src/` and `public/` is in use. The unused ones were removed in the uncommitted cleanup.
+Every media file in `src/` and `public/` is in use. The unused ones were removed in the 2026-11-15 cleanup (committed in Phase 1).
 
 ---
 
@@ -304,7 +297,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | Phase | Title | Depends on |
 |---|---|---|
 | 0 | Verify evenings API against real data (**read-only, no repo changes**). **Done 2026-12-28**, see §8.3 | — |
-| 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback) | — |
+| 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback). **Done 2026-12-28** on `phase-1-housekeeping` | — |
 | 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests) | 1 |
 | 3 | Content store + `getContent` + schema + validator | 1 |
 | 4 | Schedule tab replaces Gallery | 0, 2, 3 |
@@ -368,7 +361,7 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 - ISO-timestamp windows starting 6 h before now;
 - overlapping past windows;
 - ≥ 1.3 s between events calls;
-- `getTracks` strips `location` and handles 429 and repeated pages;
+- `getTracks` whitelists fields (no `location` or other file URLs) and handles 429 and repeated pages (Phase 5);
 - the Phase 1 Jest fixes;
 - SMS via iframe in the light theme (D6, decided).
 
@@ -408,10 +401,9 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 
 ### 8.4 Existing bugs and tech debt (don't fix outside the relevant phase)
 
-- `App.test.js` fails (CRA default; really an import-resolution crash, see the Jest gotchas in §1).
 - Three duplicate stream polls; PlayButton has no offline state and can show an endless spinner (Phase 8).
 - `ScheduleItem` renders "w/ undefined" for an empty artist (Phase 4).
-- Archive shows `duration` as raw seconds. `getAllTracks.jsx` has debug `console.log`s of the raw track (Phase 1 removes them).
+- Archive shows `duration` as raw seconds (Phase 7).
 - Raw `err.message` shown to users in ArtistImage, Setlist and Marquee.
 - "Space Mono" is never loaded (no `@font-face` or Google Fonts link).
 - Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error` with white text, which also applies to ArtistImage's loading/error states on the white page.
@@ -428,7 +420,7 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 - **External links:** `target="_blank" rel="noopener noreferrer"`.
 - **Tests:** Jest + RTL via `react-scripts test`. Mock `global.fetch` and `axios`; **no real network**. Use pure functions with fixtures for data logic and fake timers for polling. Put fixtures from real API samples (Phase 0) under test folders, trimmed and anonymised. They are test data, not content.
 - **Commits:** small, logical, clear messages, on the phase branch. No PRs unless asked.
-- **Don't edit** `.env`, `build/` (until Phase 1 untracks it) or `package-lock.json` by hand.
+- **Don't edit** `.env` or `package-lock.json` by hand. `build/` is gitignored build output.
 
 ---
 
@@ -443,13 +435,13 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 
 ## Legacy (removed — don't reintroduce or look for these)
 
-Removed in the 2026-11-15 cleanup. It's uncommitted as of 2026-12-28, and Phase 1 commits it.
+Removed in the 2026-11-15 cleanup (committed in Phase 1, `88d7811`).
 Everything here is recoverable from git history if ever needed.
 
 - **Spline 3D** (`@splinetool/react-spline`, `@splinetool/runtime`, scene preload in `index.html`): never rendered.
 - **GitHub Pages deploy** (`gh-pages`, `predeploy`/`deploy` scripts): Netlify is the only host.
 - **Unused tooling:** `web-vitals`, `source-map-explorer`, `webpack-bundle-analyzer`, and `deno.lock` (a stray `netlify dev` artefact).
-- **Unused media:** `systmXkoska_waterfall.{gif,mp4}`, `koska.JPG`, `DragonKoska.png`, `DRAGON KOSKA (1).webp` (copies remain in tracked `build/` until Phase 1).
+- **Unused media:** `systmXkoska_waterfall.{gif,mp4}`, `koska.JPG`, `DragonKoska.png`, `DRAGON KOSKA (1).webp`.
 - **Dead CSS:**
   - `App.css`: `.koska-logo`, `.systm-logo`, a duplicate `.marquee-container`;
   - `Footer.css`: `.footer-logos`, `.footer-logo`, `.credits`, `.footer-right a`;

@@ -158,6 +158,8 @@ Working rules:
 
 ## Phase 1 — Housekeeping and test baseline
 
+> **Status: done 2026-12-28** on branch `phase-1-housekeeping` (not merged). Step 8 (`npm install`) was skipped: `node_modules` already matched the cleaned `package.json` and the lockfile is in the cleanup commit. **[HUMAN]** add `EVENINGS_API_KEY` in Netlify (Functions scope), then regenerate the leaked key (CLAUDE.md §8.1).
+
 **Goal:** Clean repo, working test suite, safer env-var naming. No user-visible changes.
 
 **Steps**
