@@ -27,7 +27,7 @@ Goes first because it needs nothing from the owner and shows air on Friday 1 Jan
 
 **1b. One shared player, two places to control it**
 - **Header:** the original ▶ button stays next to the marquee, on every page.
-- **Home:** a larger, central player combined with the `ArtistInfo` section, in that section's current place and panel style. It shows the play/stop button, what's on air (`name`, plus the host) and the listener count, or "Off air". The cover and description are already on Home (`ArtistImage`, `Setlist`), so don't repeat them.
+- **Home:** one central panel at the top of the page (owner request, 2026-12-30), in the `ArtistInfo` style. It combines the cover with its link to the evenings player, the play/stop button, what's on air (`name`, plus the host), the listener count and the tracklist, or "Off air". It replaces `MainLayout`, `ArtistImage` and `Setlist`.
 - Both control the **same single `<audio>` element**, which lives above the routes (in or next to `NowPlayingProvider`). They always show the same state, never play twice, and playback continues when you change page.
 - Follow evenings' [HTML player guide](https://evenings.fm/docs/how-to-build-an-html-audio-player-with-evenings): set `src` fresh on play, disconnect fully on stop, disable while off air, and never touch the audio from polling. Keep our 15 s poll. The low-latency (MSE) player isn't needed for a music stream.
 
@@ -42,7 +42,7 @@ Goes first because it needs nothing from the owner and shows air on Friday 1 Jan
 Goal: swap or add graphics and Home text **without a deploy**, then delete `public/videos/` and `src/images/`. `public/index.html`, `manifest.json` and `meow.ico` stay.
 
 - **First, settle D1:** test how quickly a replaced file shows up at the same Cloudinary URL. If it's quick enough, keep the content file in Cloudinary, so the team edits everything in one place without a terminal. Otherwise use Netlify Blobs.
-- First version of the content file: homepage video, setlist video, logo, offline image, footer image, an **optional** page background (none set = white page), and the showcase text on Home. Leave out `artists[]`: genres and artist links already come from tracks.
+- First version of the content file: the two SYSTM videos (for the Archive), logo, offline image, footer image, an **optional** page background (none set = white page), and the showcase text on Home. Leave out `artists[]`: genres and artist links already come from tracks.
 - Validate the content file, and fall back safely if it's missing or broken.
 - **[HUMAN]** before starting: the Cloudinary URL of each file and what it's for; new Home text to replace SYSTM's. The original homepage video was 24 MB: aim for under 10 MB.
 
@@ -62,7 +62,7 @@ Goal: SYSTM gets its own page with its 10 published mixes, and new shows join th
 
 - Netlify only builds previews for **pull requests**, not for pushed branches. PRs go into `NewPages`; merging publishes to production.
 - The GitHub CLI isn't installed on the owner's machine, so an agent can push a branch but not open a PR.
-- The SYSTM graphics still on Home (both videos) and its text stay until the owner has replacements.
+- Both SYSTM videos were taken off Home on 2026-12-30. They come back on SYSTM's archive page (Step 4), from Cloudinary; the files stay in `public/videos/` until then. SYSTM's text stays on Home until the owner has a replacement.
 
 ---
 

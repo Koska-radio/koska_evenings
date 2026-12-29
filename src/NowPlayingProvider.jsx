@@ -16,7 +16,6 @@ const OFFLINE = {
   host: "",
   description: "",
   image: null,
-  url: null,
   listeners: 0,
 };
 
@@ -27,7 +26,7 @@ const NowPlayingContext = createContext({
 });
 
 /**
- * What's on air: { online, name, host, description, image, url, streamUrl,
+ * What's on air: { online, name, host, description, image, streamUrl,
  * listeners, loading, error, refresh }. `error` is only true while there is
  * nothing to show: one failed poll keeps the last good values.
  */
@@ -45,7 +44,6 @@ function toNowPlaying(stream) {
     host,
     description: stream.description?.trim() || "",
     image: stream.image,
-    url: stream.url,
     streamUrl: stream.streamUrl,
     listeners: stream.listeners ?? 0,
   };

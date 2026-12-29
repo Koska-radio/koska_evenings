@@ -165,11 +165,14 @@ test("the Schedule marks the running show only while the station is on air", asy
   expect(screen.queryByText("ON AIR")).not.toBeInTheDocument();
 });
 
-test("the cover links to the track, but not back to this site", async () => {
+test("the cover shows the current image and opens the evenings player", async () => {
   await renderApp();
-  const cover = () => screen.getByAltText("Now Playing").closest("a");
-  expect(cover()).toHaveAttribute("href", "https://evenings.fm/koska-radio");
-  stream = { ...live, url: "https://soundcloud.com/x" };
+  const cover = screen.getByRole("link", { name: /Listen on Evenings/ });
+  const image = () => cover.querySelector("img");
+  expect(cover).toHaveAttribute("href", "https://evenings.fm/koska-radio");
+  expect(image()).toHaveAttribute("src", live.image);
+
+  stream = offline;
   await advance(POLL_INTERVAL_MS);
-  expect(cover()).toHaveAttribute("href", "https://soundcloud.com/x");
+  expect(image()).not.toHaveAttribute("src", live.image);
 });

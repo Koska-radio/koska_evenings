@@ -92,15 +92,12 @@ npm run format                   # prettier --write .
 ├── src/
 │   ├── index.js                   # createRoot + StrictMode
 │   ├── App.jsx                    # BrowserRouter, navbar, routes
-│   ├── Home.jsx                   # MainLayout + ArtistInfo + Footer
-│   ├── MainLayout.jsx             # 3 columns: ArtistImage | parallax video | Setlist
+│   ├── Home.jsx                   # ArtistInfo (player panel) + Footer
 │   ├── NowPlayingProvider.jsx    # the only stream poll (15s, paused while hidden), useNowPlaying()
 │   ├── PlayerProvider.jsx         # the only <audio>, above the routes, usePlayer()
-│   ├── ArtistImage.jsx            # now-playing cover
-│   ├── Setlist.jsx                # now-playing description over video
 │   ├── KoskaRadioMarquee.jsx      # now-playing name in navbar
 │   ├── PlayButton.jsx             # play/stop button (header and Home), no audio of its own
-│   ├── HomePlayer.jsx             # large player on Home, inside ArtistInfo
+│   ├── HomePlayer.jsx             # Home panel: cover + evenings link, player, tracklist
 │   ├── ListenerBadge.jsx          # "N listening"
 │   ├── ArtistInfo.jsx             # HomePlayer + HARDCODED SYSTM collective copy + links
 │   ├── Footer.jsx                 # "About Us" copy + image
@@ -165,7 +162,7 @@ Browser ──(no auth)──────────────► api.evening
 
 | Route | Component | Data |
 |---|---|---|
-| `/` | `Home` → `MainLayout` (ArtistImage, video, Setlist), `ArtistInfo`, `Footer` | `useNowPlaying()`, hardcoded SYSTM copy |
+| `/` | `Home` → `ArtistInfo` (with `HomePlayer`), `Footer` | `useNowPlaying()`, hardcoded SYSTM copy |
 | `/Schedule` | `Schedule` → `ScheduleItem` list | Events API, plus `getTracks` for genres and artist links |
 | `/Gallery` | Redirects to `/Schedule` (client-side, and 301 in `netlify.toml`) | |
 | `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
@@ -180,11 +177,9 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 | Component | Behaviour | Notes / quirks |
 |---|---|---|
 | `PlayerProvider` + `lib/player.js` | One `<audio>` for the whole site. Sets `src` on play, disconnects fully on stop. On a drop: retries after 3, 6, 12 and 24 s, checking the stream status itself, then stops | A connection silent for 15 s counts as a drop. Retries reset only after 30 s of stable playback. A pause from media keys means stop |
-| `NowPlayingProvider` | Polls the stream; `{online, name, host, description, image, url, streamUrl, listeners, loading, error, refresh}` | Text is emptied while off air (the API's is stale). Name and host are split per D9. A failed poll keeps the last values |
+| `NowPlayingProvider` | Polls the stream; `{online, name, host, description, image, streamUrl, listeners, loading, error, refresh}` | Text is emptied while off air (the API's is stale). Name and host are split per D9. A failed poll keeps the last values |
 | `PlayButton` | ▶ / ■ / spinner; used in the header and in `HomePlayer`, always in the same state | Disabled while off air or before the first status arrives. No hardcoded URL fallback |
-| `HomePlayer` | Large button, what's on air, host, listener count, or "Off air" / "Reconnecting…" | Rendered inside `ArtistInfo` |
-| `ArtistImage` | Shows `image` when online, else `schedule_background.png`. Links to the stream's `url` when online, unless that is this site; else to `evenings.fm/koska-radio` | |
-| `Setlist` | Scrolling `description` over `/videos/waterfall.mp4` | Only the video when there is no description or the station is off air |
+| `HomePlayer` | One panel: cover linking to `evenings.fm/koska-radio` ("Listen on Evenings ↗"), large button, show, host, listener count, scrollable `description`. "Off air" / "Reconnecting…" otherwise | Rendered inside `ArtistInfo`, at the top of Home. Cover falls back to `schedule_background.png` when off air |
 | `KoskaRadioMarquee` | `name w/ host` repeated 3× in a CSS marquee, or "Koska Radio is off air" | Renders a "Loading…" div in the navbar |
 | `Schedule` | Shows that haven't ended, grouped by Brussels day. Matches each event to its track (`findTrack`: same image, else same title) for genres and the artist link | Fetches the raw `getTracks` list because upcoming shows' tracks are unpublished. A track failure only hides genres and artist links. Live shows have no track. Marks the running show "ON AIR" while the station is online |
 | `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; click to expand | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website, default `→` |
@@ -221,13 +216,13 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 
 | Asset | Used by | Size |
 |---|---|---|
-| `public/videos/DoomscrollShort.mp4` | `MainLayout` hero (parallax) | 24.9 MB |
-| `public/videos/waterfall.mp4` | `Setlist` background | 6.2 MB |
+| `public/videos/DoomscrollShort.mp4` | **Unused** since 2026-12-30 (was the Home hero); kept for the SYSTM archive page | 24.9 MB |
+| `public/videos/waterfall.mp4` | **Unused** since 2026-12-30 (was the `Setlist` background); kept for the SYSTM archive page | 6.2 MB |
 | `src/images/koska.webp` | navbar logo | 247 KB |
-| `src/images/schedule_background.png` | `ArtistImage` offline fallback | 455 KB |
+| `src/images/schedule_background.png` | `HomePlayer` offline cover | 455 KB |
 | `src/images/koska copy.jpg` | `Footer` | 254 KB |
 
-Every media file in `src/` and `public/` is in use. The unused ones were removed in the 2026-11-15 cleanup (committed in Phase 1).
+The images are all in use. The two videos come back in the Archive, from Cloudinary; then delete `public/videos/`.
 
 ---
 
@@ -310,7 +305,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 - **Functions:** `getTracks` (paginated, CDN-cached), `getPastEvents` (45-day windows back to the first show, cached), `getContent`.
 - **Routes:** `/` (hero, now playing, setlist, SMS signup) · `/Schedule` (upcoming events) · `/Gallery` → 301 to `/Schedule` · `/Archive` (showcases, hosts, all mixes) · `/Archive/:showcase`.
 - **Hard requirement:** the Archive shows **only shows that have aired** (`endAt < now`, enforced by an `isAired` guard inside the data layer). Tracks only *enrich* aired events; unmatched published tracks stay in "All mixes".
-- **Now playing:** one `NowPlayingProvider` polls every 15 s, pauses while the tab is hidden, and feeds ArtistImage, Setlist, Marquee, PlayButton and a new "N listening" badge.
+- **Now playing:** one `NowPlayingProvider` polls every 15 s, pauses while the tab is hidden, and feeds HomePlayer (cover, tracklist, listener count), Marquee and PlayButton.
 
 ### Phase map (`.github/koska-implementation-plan.md`)
 
@@ -422,7 +417,7 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 
 - Archive cards show no duration (Phase 7 adds a formatted one).
 - "Space Mono" is never loaded (no `@font-face` or Google Fonts link).
-- Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error` with white text, which also applies to ArtistImage's loading/error states on the white page.
+- Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error` with white text.
 - Node version not pinned for Netlify builds.
 
 ---
