@@ -1,7 +1,7 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-29** (Phase 1 merged into `NewPages`; Phase 2 on `EveningsClient`, Phase 4 on `phase-4-schedule`; Phase 3 postponed). The evenings.fm
+Last verified against the code on **2026-12-29** (Phases 0, 1, 2 and 4 are done and live). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
 
 ---
@@ -12,15 +12,16 @@ API reference lives in `.github/evenings_API_docs.md` (verified against the offi
 It's a Create React App SPA on **Netlify**, with one Netlify Function that proxies the
 authenticated evenings.fm Tracks API.
 
-**Where we are:** the production site is described in §3. We are about to start a phased rebuild
-toward the target architecture. These are the only project docs:
+**Where we are:** the production site is described in §3. We are partway through a phased rebuild
+toward the target architecture. **For what to do next, read "Where we are and what's next" at the top of the
+implementation plan.** These are the only project docs:
 
 | Document | Role | Status |
 |---|---|---|
 | `CLAUDE.md` (this file) | **Single guide** to the current code, rules, evenings essentials and known issues | Current |
 | `.github/evenings_API_docs.md` | **Canonical evenings.fm API reference** for this project (endpoints, fields, rate limits, player and schedule patterns) | Verified 2026-12-28 |
 | `.github/system-design.md` | **Target architecture.** What we're building and why | Agreed, pre-implementation (2026-11-14; API corrections 2026-12-28) |
-| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0–1 done 2026-12-28, Phases 2 and 4 done 2026-12-29, Phase 3 postponed (aligned with the API guide) |
+| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0, 1, 2 and 4 done and live. The order of the rest was revised 2026-12-29 |
 
 `.github/copilot-instructions.md` is only a pointer to this file; don't add guidance there.
 If these docs disagree, **stop and ask**. Don't pick one silently. For anything about the evenings
@@ -123,7 +124,8 @@ auto-publishes) and `main`. Other contributors push to GitHub too.
 turned out to be **12 commits behind GitHub**. The January 2026 Archive and logo changes had never been
 pulled, so Phase 1 had to merge them in to clear PR conflicts.
 
-Phase 2 lives on branch **`EveningsClient`** (off `origin/NewPages`), Phase 4 on **`phase-4-schedule`** (off `EveningsClient`). Both local only as of 2026-12-29.
+Phases 2 and 4 (`EveningsClient`, `phase-4-schedule`) were merged into `NewPages` through PR #6 on 2026-12-29 and are live.
+Netlify builds previews for pull requests only, not for pushed branches.
 
 Phase 1 (`phase-1-housekeeping`) was merged into `NewPages` through PR #5. It committed:
 - the 2026-11-15 cleanup;
@@ -307,23 +309,23 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | Phase | Title | Depends on |
 |---|---|---|
 | 0 | Verify evenings API against real data (**read-only, no repo changes**). **Done 2026-12-28**, see §8.3 | — |
-| 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback). **Done 2026-12-28** on `phase-1-housekeeping` | — |
-| 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests). **Done 2026-12-29** on `EveningsClient` | 1 |
-| 3 | **Postponed until Phase 7** (genres and artist links come from tracks). Content store + `getContent` + schema + validator | 1 |
-| 4 | Schedule tab replaces Gallery. **Done 2026-12-29** on `phase-4-schedule` | 0, 2, 3 |
-| 5 | `getTracks` pagination + `getPastEvents` | 0, 1 |
+| 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback). **Done 2026-12-28** | — |
+| 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests). **Done 2026-12-29** | 1 |
+| 3 | **Step 2, with Phase 10.** Content store + `getContent` + schema + validator | 1 |
+| 4 | Schedule tab replaces Gallery. **Done 2026-12-29** | 0, 2, 3 |
+| 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks` pagination + `getPastEvents` | 0, 1 |
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
-| 8 | `NowPlayingProvider`, dynamic `streamUrl`, listener badge | 2 (4 for highlight) |
-| 9 | SMS signup slot on Home | 1 |
-| 10 | Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
+| 8 | **Step 1, next.** `NowPlayingProvider`, dynamic `streamUrl`, listener badge | 2 (4 for highlight) |
+| 9 | **Step 3.** SMS signup slot on Home | 1 |
+| 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 
 Owner decisions D0–D10 are listed at the top of the plan. D0, D6 and D8–D10 were decided on 2026-12-28. All of them:
 - D0: keep the cleanup, drop the Archive edits (decided);
-- D1: content store backend;
+- D1: content store backend (open: Cloudinary raw file preferred, test first);
 - D2: branching;
 - D3: YouTube on `/Schedule` (decided 2026-12-29: removed, it belonged to the SYSTM showcase);
-- D4: env var rename;
+- D4: env var rename (done);
 - D5: arch §9 answers;
 - D6: SMS embed, iframe and light theme (decided);
 - D7: the published-track rule.
@@ -336,9 +338,9 @@ Check that the relevant ones are settled before starting a phase that depends on
 
 | Name | Where | Purpose | Notes |
 |---|---|---|---|
-| `REACT_APP_API_KEY` | Netlify (Functions scope), `.env` | evenings API key | **Deprecated name** (D4). Never reference it from `src/` |
+| `REACT_APP_API_KEY` | Nowhere (delete it if it's still in Netlify) | old evenings API key | **Dead key, deprecated name** (D4). `getTracks` still has it as a fallback, to be removed in Phase 5 |
 | `REACT_APP_API_URL` | Netlify, `.env` | API base URL | Optional, defaults to `https://api.evenings.co/v1` |
-| `EVENINGS_API_KEY` | Netlify (Functions scope, secret) | replacement key var | Phase 1. Functions read `EVENINGS_API_KEY ?? REACT_APP_API_KEY` |
+| `EVENINGS_API_KEY` | Netlify (Functions scope, secret), `.env` | evenings API key | In use since 2026-12-29. Changing it in Netlify needs a redeploy. Functions read `EVENINGS_API_KEY ?? REACT_APP_API_KEY` |
 | `EVENINGS_API_URL` | Netlify | replacement base URL var | Phase 1 |
 | `FIRST_SHOW_DATE` | Netlify | lower bound for `getPastEvents` | Phase 5. **`2026-12-28`** (first public event, Phase 0) |
 | `REACT_APP_CLOUDINARY_CLOUD_NAME` | Netlify (Builds) | Cloudinary delivery URLs | Phase 10. Public, not a secret |
@@ -352,11 +354,10 @@ commit `.env` contents. To check whether a value leaked, compare counts (`grep -
 
 ### 8.1 Security
 
-- ⚠️ **The current API key value appears in git history.** It was inlined into committed CRA bundles
-  `build/static/js/main.*.js` in commits `2bc9fc8` and `e64e0f0` (Aug 2025), before the serverless
-  proxy existed. Those bundles were also likely served publicly. The current `build/`, `src/` and
-  `public/` are clean. **[HUMAN]** Regenerate the key in evenings (Account → API Key) and update Netlify.
-  Rewriting history is a separate, explicit decision.
+- **An old API key is in git history, and the repo is public.** It was inlined into committed CRA bundles
+  (`build/static/js/main.*.js`) in commits `2bc9fc8` and `e64e0f0` (Aug 2025). **Resolved 2026-12-29:** the key was
+  regenerated, and evenings rejects the old one (401). Rewriting history is optional; if it's ever done, do it
+  once the media has moved to Cloudinary, so the old videos go too.
 - `getTracks` sends `Access-Control-Allow-Origin: *`. It's harmless (read-only, same-origin caller) but unnecessary.
 
 ### 8.2 Plan vs code

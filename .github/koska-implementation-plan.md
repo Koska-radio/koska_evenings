@@ -6,9 +6,58 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 
 ---
 
+## Where we are and what's next (updated 2026-12-29)
+
+**This section sets the order of the remaining work and wins over the phase numbering and the original briefs below.** The owner's priority is the core: tracks and a schedule built from events. Keep every step small and don't over-engineer; use the briefs as reference, not as a checklist to complete.
+
+| Phase | Status |
+|---|---|
+| 0, 1, 2, 4 | **Done and live** (PRs #5 and #6, merged into `NewPages`) |
+| 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
+| 3, 10 | To do together, Step 2. The owner has a Cloudinary account and has uploaded files |
+| 8 | To do, Step 1 |
+| 9 | To do, Step 3 |
+| 6, 7 | To do with the rest of 5, Step 4 |
+
+### Step 1: Player and now playing (Phase 8)
+
+Goes first because it needs nothing from the owner and shows air on Friday 1 January 2027. Pressing ▶ while off air currently looks like it's playing, with no sound.
+
+- Follow the Phase 8 brief: one shared poll, an "off air" state, a listener count and an "on air" marker on the Schedule.
+- **[HUMAN] decision:** if the stream drops while someone is listening, the official docs say to retry after a short wait; the brief says to stop. Recommended: follow the official docs.
+
+### Step 2: Cloudinary and content file (Phases 3 + 10)
+
+Goal: swap or add graphics and Home text **without a deploy**, then delete `public/videos/` and `src/images/`. `public/index.html`, `manifest.json` and `meow.ico` stay.
+
+- **First, settle D1:** test how quickly a replaced file shows up at the same Cloudinary URL. If it's quick enough, keep the content file in Cloudinary, so the team edits everything in one place without a terminal. Otherwise use Netlify Blobs.
+- First version of the content file: homepage video, setlist video, logo, offline image, footer image, an **optional** page background (none set = white page), and the showcase text on Home. Leave out `artists[]`: genres and artist links already come from tracks.
+- Validate the content file, and fall back safely if it's missing or broken.
+- **[HUMAN]** before starting: the Cloudinary URL of each file and what it's for; new Home text to replace SYSTM's. The original homepage video was 24 MB: aim for under 10 MB.
+
+### Step 3: SMS signup on Home (Phase 9)
+
+As in the brief. **[HUMAN]** test signup with a real phone number.
+
+### Step 4: Archive and showcases (Phases 5 + 6 + 7)
+
+Goal: SYSTM gets its own page with its 10 published mixes, and new shows join the Archive after they air.
+
+- Simplify: there are 19 tracks and one or two event windows, so a single `limit=200` request is enough (fail loudly if `x-total` is higher). Reuse `findTrack` from `src/lib/schedule.js`.
+- Until this ships, a mix appears in the Archive only once it's published in evenings.fm, and it appears straight away, so publish **after** the show has aired.
+- **[HUMAN]** SYSTM's text and dates.
+
+### Working notes
+
+- Netlify only builds previews for **pull requests**, not for pushed branches. PRs go into `NewPages`; merging publishes to production.
+- The GitHub CLI isn't installed on the owner's machine, so an agent can push a branch but not open a PR.
+- The SYSTM graphics still on Home (both videos) and its text stay until the owner has replacements.
+
+---
+
 ## How to use this plan
 
-1. Run phases in order. Phases 4–5, 7 and 8 can run in parallel once their prerequisites are done (see the dependency table).
+1. Follow the step order in "Where we are and what's next" above, one step per session.
 2. Paste the **Shared Context** block (below), the **full architecture document**, and **one phase brief** into the agent. For phases that touch evenings data (0, 2, 4, 5, 6, 8, 9), the agent must also read the relevant sections of `.github/evenings_API_docs.md`, the canonical API reference. It wins over this plan on API details.
 3. Review the branch / deploy preview against the phase's acceptance criteria before merging. Always create the phase branch from an up-to-date `origin/NewPages` (`git fetch` first): other contributors push to GitHub, and on 2026-12-28 the local copy was 12 commits behind.
 4. Steps marked **[HUMAN]** must be done by a person (dashboards, accounts, uploads). The agent should stop and report if it hits one that isn't done yet.
@@ -34,10 +83,10 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | # | Decision | Recommendation | Blocks |
 |---|---|---|---|
 | D0 | **Decided 2026-12-28.** What to do with the uncommitted work on `NewPages`? | **Keep the 2026-11-15 cleanup and drop the Archive edits.** The cleanup covers deps, scripts, unused media, dead CSS, old docs and the pointer `copilot-instructions.md`. The Archive edits (card-wide link, `published === true`, debug logs) are dropped and recoverable from `git stash`. Phase 1 commits the cleanup. | Phase 1 |
-| D1 | Content store backend: Netlify Blobs or Cloudinary raw file? | **Netlify Blobs**: same platform as functions, no extra auth, editable via `netlify blobs:set`. | Phase 3 |
+| D1 | **Open, revised 2026-12-29.** Content store backend: Netlify Blobs or Cloudinary raw file? | **Cloudinary raw file, if replaced files show up quickly enough** (test first): the team edits graphics and text in one place, without a terminal. Otherwise Netlify Blobs. The owner hasn't confirmed this yet. | Phase 3 |
 | D2 | Branching. The `NewPages` branch **auto-publishes to production**. | Each phase on its own branch off `NewPages` (e.g. `phase-4-schedule`), checked via a Netlify branch deploy / deploy preview, then merged. Otherwise every agent push goes live. | All |
 | D3 | **Decided 2026-12-29.** The Gallery page embedded a YouTube video beside the schedule. Keep it on `/Schedule`? | **Removed.** It belonged to the SYSTM showcase; the tab shows only the schedule. | Phase 4 |
-| D4 | API key env var is named `REACT_APP_API_KEY`. With CRA, any `REACT_APP_*` var referenced in `src/` gets inlined into the public bundle. | Rename to `EVENINGS_API_KEY` (functions read both during transition). **[HUMAN]** add the new var in Netlify. | Phase 1 |
+| D4 | **Done 2026-12-29.** API key env var is named `REACT_APP_API_KEY`. With CRA, any `REACT_APP_*` var referenced in `src/` gets inlined into the public bundle. | Rename to `EVENINGS_API_KEY` (functions read both during transition). **[HUMAN]** add the new var in Netlify. | Phase 1 |
 | D5 | Answers to arch-doc §9 questions 1, 4, 5, 6 | Only you can answer these. Phase 0 answers 2 and 3. | Phases 5, 9 |
 | D6 | **Decided 2026-12-28.** SMS embed theme and variant? | **Light theme, iframe embed.** The owner chose light; the iframe follows the evenings guide §8 for SPAs. | Phase 9 |
 | D7 | Which tracks appear in "All mixes" when they match no aired event: `published === true` or `published !== false`? | **`=== true`**, as in the working tree. `published` = Explore, which the team already uses as its curation switch. Tracks with no `published` value stay hidden. | Phase 6 |
@@ -158,7 +207,7 @@ Working rules:
 
 ## Phase 1 — Housekeeping and test baseline
 
-> **Status: done 2026-12-28** on branch `phase-1-housekeeping` (not merged). Step 8 (`npm install`) was skipped: `node_modules` already matched the cleaned `package.json` and the lockfile is in the cleanup commit. **[HUMAN]** add `EVENINGS_API_KEY` in Netlify (Functions scope), then regenerate the leaked key (CLAUDE.md §8.1).
+> **Status: done 2026-12-28** on branch `phase-1-housekeeping` (merged, PR #5). Step 8 (`npm install`) was skipped: `node_modules` already matched the cleaned `package.json` and the lockfile is in the cleanup commit. The leaked key was regenerated and `EVENINGS_API_KEY` set in Netlify on 2026-12-29.
 
 **Goal:** Clean repo, working test suite, safer env-var naming. No user-visible changes.
 
@@ -184,7 +233,7 @@ Working rules:
 
 ## Phase 2 — Shared evenings client and time utilities
 
-> **Status: done 2026-12-29** on branch `EveningsClient` (not merged). Notes for later phases:
+> **Status: done 2026-12-29** (merged, PR #6). Notes for later phases:
 > - `normalizeEvent` keeps the title as sent, so callers still apply `splitTitle(stripAudioExt(title), host)`;
 > - if `host` is set but the title names someone else after `" w/ "`, `splitTitle` keeps the full title;
 > - browsers can't read `Retry-After` (not exposed through CORS), so on a 429 just wait for the next poll or reload.
@@ -228,6 +277,8 @@ Working rules:
 
 ## Phase 3 — Content store and `getContent` function
 
+> **Read first:** part of Step 2 in "Where we are and what's next". Storage (D1) is open, and `artists[]` is left out of the first version.
+
 **Goal:** Store and serve the small JSON document from arch-doc §5, kept outside git, with a stable frontend contract.
 
 **Prerequisites:** Decision D1 (assumes Netlify Blobs below).
@@ -253,8 +304,8 @@ Working rules:
 
 ## Phase 4 — Schedule tab (replaces Gallery) — *Priority 1*
 
-> **Status: done 2026-12-29** on branch `phase-4-schedule` (not merged). Agreed changes from the brief below:
-> - built **without Phase 3**: genres (`tags`) and the artist link (`url`) come from the matching track, found by identical image, then title (`src/lib/schedule.js`). Phase 3 is postponed until Phase 7;
+> **Status: done 2026-12-29** (merged and live, PR #6). Agreed changes from the brief below:
+> - built **without Phase 3**: genres (`tags`) and the artist link (`url`) come from the matching track, found by identical image, then title (`src/lib/schedule.js`). Phase 3 now goes with Phase 10;
 > - no "N going" count, so `fetchEvent` was removed;
 > - no recurrence label: each occurrence already has its own dated row;
 > - the YouTube video was removed (D3): it belonged to the SYSTM showcase;
@@ -302,6 +353,8 @@ Working rules:
 
 ## Phase 5 — Backend: `getTracks` pagination and `getPastEvents`
 
+> **Read first:** part of Step 4 in "Where we are and what's next". The field whitelist is done; full pagination isn't needed for 19 tracks.
+
 **Goal:** Server-side half of §4.2. Functions only, no UI changes.
 
 **Prerequisites:** Phase 0 (pagination params, earliest event date), Phase 1.
@@ -339,6 +392,8 @@ Working rules:
 ---
 
 ## Phase 6 — Archive data layer (pure, tested)
+
+> **Read first:** part of Step 4 in "Where we are and what's next". Keep it as small as the data allows.
 
 **Goal:** All archive join/grouping logic as pure functions, before any UI. This is where the "aired only" hard requirement is enforced, so it gets the heaviest testing.
 
@@ -386,6 +441,8 @@ Working rules:
 
 ## Phase 7 — Archive UI: showcases, hosts, filters, `/Archive/:showcase`
 
+> **Read first:** part of Step 4 in "Where we are and what's next". The ▶ link to the evenings page (D10) is already done.
+
 **Goal:** UI half of §4.2 and the routes in §7. Replaces the hardcoded SYSTM block.
 
 **Prerequisites:** Phase 6.
@@ -416,6 +473,8 @@ Working rules:
 ---
 
 ## Phase 8 — Unified now-playing layer — *Priority 3*
+
+> **Read first:** this is Step 1 in "Where we are and what's next".
 
 **Goal:** §4.3: one polling loop instead of three, a dynamic stream URL, and a listener badge.
 
@@ -458,6 +517,8 @@ Working rules:
 
 ## Phase 9 — SMS signup on Home — *Priority 4*
 
+> **Read first:** this is Step 3 in "Where we are and what's next".
+
 **Goal:** §4.4, with a slot that can later hold an email form too.
 
 **Prerequisites:** Phase 1. Answer to D5 / §9 Q6 (email list wanted?) is **not** required. Build the slot either way.
@@ -482,6 +543,8 @@ Working rules:
 ---
 
 ## Phase 10 — Media migration to Cloudinary and final documentation
+
+> **Read first:** part of Step 2 in "Where we are and what's next", so it no longer waits for the other phases.
 
 **Goal:** §6 and the remainder of §8: no media in git; docs reflect the new system.
 
