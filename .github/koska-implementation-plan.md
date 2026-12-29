@@ -307,7 +307,7 @@ Working rules:
 2. **`getTracks`**
    - Page through all tracks with `page`/`limit`. Read `x-total` and `x-page-size`; the maximum `limit` is undocumented, so use the effective page size the API reports.
    - Stop when fetched count ≥ `x-total`. Safety stops: an empty page, a **repeated page** (same first id as the previous page) and a cap of 50 pages. Hitting the cap or a repeated page before `x-total` is an error, not a truncated success.
-   - Keep the **response shape** a flat array of tracks, so `getAllTracks.jsx` and the current grid keep working unchanged, but **whitelist** the fields returned: `id, title, description, host, tags, url, image, duration, filetype, listens, published, publishedAt, createdAt, updatedAt`.
+   - Keep the **response shape** a flat array of tracks, so `getAllTracks.jsx` and the current grid keep working unchanged, but **whitelist** the fields returned (**done early, 2026-12-29**, `PUBLIC_FIELDS`; keep it): `id, title, description, host, tags, url, image, duration, filetype, listens, published, publishedAt, createdAt, updatedAt`.
      Phase 0 found undocumented fields, including `transcodedLocation` (another file URL), so stripping only `location` isn't enough.
    - Cache headers: `Cache-Control: public, max-age=60`, `Netlify-CDN-Cache-Control: public, s-maxage=300, stale-while-revalidate=3600`.
 3. **`getPastEvents`** (new)

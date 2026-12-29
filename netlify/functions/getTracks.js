@@ -1,5 +1,28 @@
 const axios = require('axios');
 
+// The only track fields sent to the browser. The API also returns audio file
+// URLs (`location`, `transcodedLocation`) and undocumented internal fields, for
+// unpublished tracks too, so list what's allowed rather than what's hidden.
+const PUBLIC_FIELDS = [
+  'id',
+  'title',
+  'description',
+  'host',
+  'tags',
+  'url',
+  'image',
+  'duration',
+  'filetype',
+  'listens',
+  'published',
+  'publishedAt',
+  'createdAt',
+  'updatedAt',
+];
+
+const toPublicTrack = (track) =>
+  Object.fromEntries(PUBLIC_FIELDS.map((field) => [field, track[field]]));
+
 exports.handler = async function(event, context) {
   // CORS headers for browser requests
   const headers = {
@@ -42,11 +65,11 @@ exports.handler = async function(event, context) {
       },
     });
 
-    // Return the data to the frontend
+    // Return only the public fields to the frontend
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify(response.data),
+      body: JSON.stringify(response.data.map(toPublicTrack)),
     };
   } catch (error) {
     console.error('Error fetching tracks:', error.message);

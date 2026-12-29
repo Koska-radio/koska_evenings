@@ -178,7 +178,7 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 | `KoskaRadioMarquee` | `name` repeated 3× in a CSS marquee | Renders a "Loading…" div in the navbar |
 | `ScheduleItem` | Props `time, title, artist, description, genres, links{type:url}`; click to expand | Renders `{title} w/ {artist}` (breaks if `artist` is empty). Link icons: soundcloud/instagram/spotify/website, default `→` |
 | `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to `weblink`) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
-| `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink = url \|\| https://evenings.fm/koska-radio/tracks/<id>` (an empty-string `url` falls back too). Keeps `published !== false` | Function returns raw tracks, including file URLs (Phase 5 whitelists fields) |
+| `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink = url \|\| https://evenings.fm/koska-radio/tracks/<id>` (an empty-string `url` falls back too). Keeps `published !== false` | Function returns whitelisted fields only |
 | `ArtistInfo` | Hardcoded SYSTM showcase text + 3 links | Replaced by content store in Phase 7 |
 | `Footer` | Static "About Us" copy + `koska copy.jpg` | |
 
@@ -189,7 +189,7 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
   `/static/*`, `/videos/*`, `/*.js`, `/*.css`, `/*.woff2`; `index.html` no-cache. SPA catch-all redirect.
 - **`netlify/functions/getTracks.js`** is Lambda-style (`exports.handler`), uses `axios`.
   It reads `EVENINGS_API_KEY ?? REACT_APP_API_KEY` and `EVENINGS_API_URL ?? REACT_APP_API_URL` (default `https://api.evenings.co/v1`; the `REACT_APP_*` names are a deprecated fallback, D4)
-  and calls `GET ${apiUrl}/tracks/` once. It returns the raw JSON array with `Access-Control-Allow-Origin: *`,
+  and calls `GET ${apiUrl}/tracks/` once. It returns a flat array with **only the `PUBLIC_FIELDS`** (no audio file URLs; since 2026-12-29 on `EveningsClient`), with `Access-Control-Allow-Origin: *`,
   passes the upstream status through on error, and sets **no cache headers**.
 - Env vars must have the **Functions** scope in the Netlify UI. Vars in `netlify.toml` are not visible to functions.
 - Open question (arch §9 Q5): legacy vs credit-based Netlify free plan. On the credit plan, every production deploy costs credits and overage **pauses the site**.
