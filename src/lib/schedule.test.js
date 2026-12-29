@@ -30,6 +30,7 @@ test("maps an event plus its track to a schedule row", () => {
         {
           key: "a-2027-01-01T14:00:00.000Z-2027-01-01T15:00:00.000Z",
           time: "15:00–16:00",
+          isRunning: false,
           title: "Show",
           artist: "Guest",
           description: "Text",

@@ -95,6 +95,18 @@ section:first-child > .schedule-day {
   flex: 1;
 }
 
+/* Show that is on air now */
+.schedule-item.on-air {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.on-air-label {
+  padding: 0 6px;
+  font-size: 10px;
+  color: white;
+  background-color: #444;
+}
+
 /* Description - Raw Text Style */
 .schedule-item-description {
   max-height: 0;

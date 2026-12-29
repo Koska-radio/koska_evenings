@@ -64,37 +64,12 @@
   }
 }
 
-.setlist-loading,
-.setlist-error {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  width: 100%;
-  font-size: 16px;
-  background: #f0f0f0;
-}
-
-.setlist-error {
-  color: #d32f2f;
-  background: #ffebee;
-}
-
-.setlist-loading {
-  color: #666;
-}
-
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .setlist-scrolling-text {
     font-size: 12px;
     padding: 15px 12px;
     max-width: 240px;
-  }
-
-  .setlist-loading,
-  .setlist-error {
-    font-size: 14px;
   }
 }
 
@@ -104,10 +79,5 @@
     padding: 12px 10px;
     max-width: 200px;
     line-height: 1.4;
-  }
-
-  .setlist-loading,
-  .setlist-error {
-    font-size: 13px;
   }
 }

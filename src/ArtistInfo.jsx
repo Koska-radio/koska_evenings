@@ -1,10 +1,12 @@
 import React from 'react';
 import './ArtistInfo.css';
+import HomePlayer from './HomePlayer';
 
 function ArtistInfo() {
 return (
     <div className="artist-info-container">
         <div className="artist-info-content">
+            <HomePlayer />
             <div className="artist-section">
                 <h2>Koska Radio presents SYSTM collective</h2>
                 <p className="artist-description">

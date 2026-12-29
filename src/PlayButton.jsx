@@ -1,49 +1,41 @@
-import React, { useState, useRef } from "react";
+import React from "react";
 import "./App.css";
+import { useNowPlaying } from "./NowPlayingProvider";
+import { usePlayer } from "./PlayerProvider";
 
-function PlayButton() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const audioRef = useRef(null);
+const LABELS = {
+  loading: "Stop (connecting…)",
+  reconnecting: "Stop (reconnecting…)",
+  playing: "Stop",
+};
 
-  const handlePlayToggle = () => {
-    setIsLoading(true); // Indicate that loading is in progress
-    if (!isPlaying) {
-      // The lines here reload the element when pressed again.
-      audioRef.current.load();
-      audioRef.current
-        .play()
-        .then(() => {
-          setIsLoading(false);
-        })
-        .catch((error) => {
-          console.error("Error attempting to play", error);
-          setIsLoading(false);
-        });
-    } else {
-      audioRef.current.pause();
-      setIsLoading(false);
-    }
-    setIsPlaying(!isPlaying);
-  };
+function PlayButton({ className = "" }) {
+  const { online, streamUrl, loading, error } = useNowPlaying();
+  const { status, toggle } = usePlayer();
+
+  const stopped = status === "stopped";
+  const canPlay = online && Boolean(streamUrl);
+  let label = LABELS[status];
+  if (stopped) {
+    if (canPlay) label = "Play";
+    else label = loading || error ? "Player unavailable" : "Off air";
+  }
 
   return (
-    <>
-      <button className="play-button" onClick={handlePlayToggle}>
-        {isLoading ? (
-          <div className="loading-circle"></div>
-        ) : isPlaying ? (
-          "❚❚"
-        ) : (
-          "▶"
-        )}
-      </button>
-      <audio
-        ref={audioRef}
-        src="https://media.evenings.co/s/wLkwgp3q7"
-        preload="auto"
-      />
-    </>
+    <button
+      type="button"
+      className={`play-button ${className}`.trim()}
+      onClick={toggle}
+      disabled={stopped && !canPlay}
+      aria-label={label}
+      title={label}
+    >
+      {stopped && "▶"}
+      {status === "playing" && "■"}
+      {(status === "loading" || status === "reconnecting") && (
+        <div className="loading-circle"></div>
+      )}
+    </button>
   );
 }
 

@@ -134,12 +134,17 @@
   margin: 0 0.8rem;
 }
 
-.play-button:hover {
+.play-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.play-button:hover:enabled {
   transform: scale(1.1);
   opacity: 0.9;
 }
 
-.play-button:active {
+.play-button:active:enabled {
   transform: scale(0.95);
 }
 
@@ -158,7 +163,7 @@
 
 .loading-circle {
   border: 2px solid rgba(0, 0, 0, 0.1);
-  border-top: 2px solid #000;
+  border-top: 2px solid currentColor; /* visible on the navbar and on white */
   border-radius: 50%;
   width: 20px;
   height: 20px;

@@ -3,8 +3,11 @@ import "./Gallery.css";
 import ScheduleItem from "./ScheduleItem";
 import { fetchEvents, fetchJson, upcomingWindow } from "./lib/evenings";
 import { buildSchedule } from "./lib/schedule";
+import { useNowPlaying } from "./NowPlayingProvider";
 
 function Schedule() {
+  // Each poll also re-renders the list, so shows start and end on time.
+  const { online } = useNowPlaying();
   const [events, setEvents] = useState(null);
   const [tracks, setTracks] = useState([]);
   const [failed, setFailed] = useState(false);
@@ -41,9 +44,9 @@ function Schedule() {
   } else if (!events) {
     message = "Loading schedule...";
   } else if (days.length === 0) {
-    // The navbar's PlayButton owns the only <audio>, so point to it.
-    message =
-      "Nothing scheduled — tune in to Always On with the ▶ button above.";
+    message = online
+      ? "Nothing scheduled — tune in to Always On with the ▶ button above."
+      : "Nothing scheduled right now. Check back soon.";
   }
 
   return (
@@ -55,8 +58,12 @@ function Schedule() {
             <section key={day}>
               <h2 className="schedule-day">{header}</h2>
               <ul className="schedule-list">
-                {items.map(({ key, ...item }) => (
-                  <ScheduleItem key={key} {...item} />
+                {items.map(({ key, isRunning, ...item }) => (
+                  <ScheduleItem
+                    key={key}
+                    {...item}
+                    onAir={online && isRunning}
+                  />
                 ))}
               </ul>
             </section>
