@@ -10,7 +10,7 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 
 1. Run phases in order. Phases 4–5, 7 and 8 can run in parallel once their prerequisites are done (see the dependency table).
 2. Paste the **Shared Context** block (below), the **full architecture document**, and **one phase brief** into the agent. For phases that touch evenings data (0, 2, 4, 5, 6, 8, 9), the agent must also read the relevant sections of `.github/evenings_API_docs.md`, the canonical API reference. It wins over this plan on API details.
-3. Review the branch / deploy preview against the phase's acceptance criteria before merging.
+3. Review the branch / deploy preview against the phase's acceptance criteria before merging. Always create the phase branch from an up-to-date `origin/NewPages` (`git fetch` first): other contributors push to GitHub, and on 2026-12-28 the local copy was 12 commits behind.
 4. Steps marked **[HUMAN]** must be done by a person (dashboards, accounts, uploads). The agent should stop and report if it hits one that isn't done yet.
 
 ### Dependency overview

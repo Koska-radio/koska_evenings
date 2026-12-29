@@ -1,7 +1,7 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-28** (Phase 1 complete on branch `phase-1-housekeeping`). The evenings.fm
+Last verified against the code on **2026-12-29** (Phase 1 complete on branch `phase-1-housekeeping`, including the merge of GitHub's `NewPages`). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
 
 ---
@@ -115,15 +115,21 @@ npm run format                   # prettier --write .
 ```
 
 **Git:** remote `github.com/Koska-radio/koska_evenings`. Branches `NewPages` (deploy branch,
-auto-publishes) and `main`. `NewPages` is at `2611684`.
+auto-publishes) and `main`. Other contributors push to GitHub too.
 
-Phase 1 lives on branch **`phase-1-housekeeping`** (off `NewPages`, not yet merged as of 2026-12-28). It
-commits:
+**Always run `git fetch` and branch from `origin/NewPages`.** On 2026-12-28 the local `NewPages`
+turned out to be **12 commits behind GitHub**. The January 2026 Archive and logo changes had never been
+pulled, so Phase 1 had to merge them in to clear PR conflicts.
+
+Phase 1 lives on branch **`phase-1-housekeeping`** (PR into `NewPages`, not yet merged as of 2026-12-29).
+It commits:
 - the 2026-11-15 cleanup;
 - the docs;
 - untracking of `build/` and `.DS_Store`;
 - the test baseline;
 - the `EVENINGS_API_*` fallback.
+
+It also merges `origin/NewPages` and deletes the unused `Spline.jsx` and `ScheduleWidget.jsx`.
 
 Decision D0 dropped the old uncommitted Archive edits (card-wide link, `published === true`, debug logs).
 They're recoverable from `git stash` (`D0 (2026-12-28): …`). Don't re-apply them unless asked.
@@ -153,7 +159,7 @@ Browser ──(no auth)──────────────► api.evening
 | `/Gallery` | `Gallery` → YouTube iframe + `ScheduleItem` list | `scheduleData.js` (hardcoded) |
 | `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
 
-The navbar (all pages) contains: logo (`koska.webp`), NavLinks Home/Gallery/Archive, `PlayButton`,
+The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`, not a link), NavLinks Home/Gallery/Archive, `PlayButton`,
 `KoskaRadioMarquee`. `BackgroundLogo` (SYSTM logo) sits fixed behind all pages. Route paths are
 **case-sensitive and capitalised** (`/Gallery`, `/Archive`). `netlify.toml` has an SPA catch-all
 (`/* → /index.html 200`), so hard reloads of client routes work.
@@ -167,7 +173,7 @@ The navbar (all pages) contains: logo (`koska.webp`), NavLinks Home/Gallery/Arch
 | `Setlist` | Scrolling `description` over `/videos/waterfall.mp4` | Shows "No setlist data available" when description is empty |
 | `KoskaRadioMarquee` | `name` repeated 3× in a CSS marquee | Renders a "Loading…" div in the navbar |
 | `ScheduleItem` | Props `time, title, artist, description, genres, links{type:url}`; click to expand | Renders `{title} w/ {artist}` (breaks if `artist` is empty). Link icons: soundcloud/instagram/spotify/website, default `→` |
-| `Archive` | Grid of `div.track-item` cards: cover, title, `duration`, `listens` plays. Only the hover overlay `a.play-overlay` is a link (to `weblink`) | `duration` is raw **seconds** (unformatted). `.play-overlay` is also defined in `ArtistImage.css` (class collision) |
+| `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to `weblink`) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
 | `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink = url \|\| https://evenings.fm/koska-radio/tracks/<id>` (an empty-string `url` falls back too). Keeps `published !== false` | Function returns raw tracks, including file URLs (Phase 5 whitelists fields) |
 | `ArtistInfo` | Hardcoded SYSTM showcase text + 3 links | Replaced by content store in Phase 7 |
 | `Footer` | Static "About Us" copy + `koska copy.jpg` | |
@@ -188,7 +194,7 @@ The navbar (all pages) contains: logo (`koska.webp`), NavLinks Home/Gallery/Arch
 
 - Plain global CSS, one file per component, imported from the component. **There is no CSS
   scoping**, so class names collide across files (e.g. `.loading`/`.error` in both `index.css`
-  and `Marquee.css`; `.play-overlay` in `ArtistImage.css`). Grep before adding a class name.
+  and `Marquee.css`). Grep before adding a class name.
 - Visual language: light theme (white body, `#444` navbar, greys `#333/#444/#666/#888`),
   monospace type (`"Space Mono"` declared but **never loaded**, so the browser's monospace font is used;
   `'Courier New'` for schedule details), translucent white panels with `backdrop-filter: blur`,
@@ -403,7 +409,7 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 
 - Three duplicate stream polls; PlayButton has no offline state and can show an endless spinner (Phase 8).
 - `ScheduleItem` renders "w/ undefined" for an empty artist (Phase 4).
-- Archive shows `duration` as raw seconds (Phase 7).
+- Archive cards show no duration (Phase 7 adds a formatted one).
 - Raw `err.message` shown to users in ArtistImage, Setlist and Marquee.
 - "Space Mono" is never loaded (no `@font-face` or Google Fonts link).
 - Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error` with white text, which also applies to ArtistImage's loading/error states on the white page.
@@ -448,4 +454,4 @@ Everything here is recoverable from git history if ever needed.
   - `ArtistInfo.css`: `.artist-section h3`.
 - **Docs:** `SERVERLESS_IMPLEMENTATION.md` (Dec 2025 change log for the `getTracks` proxy, superseded by §3.4/§7) and the long-form `.github/copilot-instructions.md` (superseded by this file; now a pointer).
   Treat old claims from them as unreliable: the marquee polls every 30 s, not 3 s; there's no `.env.example`; videos never need copying into `build/`.
-- **Never existed:** `src/ScheduleWidget.jsx` (mentioned in an earlier plan draft).
+- **`src/Spline.jsx` and `src/ScheduleWidget.jsx`:** came back with the Jan 2026 `MainCopy` merge, unused, and deleted in Phase 1. `ScheduleWidget` embedded the schedule from the station's pre-evenings self-hosted radio (`radio.koskaradio.net`).
