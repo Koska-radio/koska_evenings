@@ -14,8 +14,8 @@ async function getAllTracks() {
     const extractedTracks = tracks.map(track => ({
       id: track.id,
       title: track.title,
-      // Construct the evenings.fm track page URL using the track ID
-      weblink: track.url || `https://evenings.fm/koska-radio/tracks/${track.id}`,
+      // Always the listening page: track.url is often the artist's Instagram
+      weblink: `https://evenings.fm/koska-radio/tracks/${track.id}`,
       duration: track.duration,
       filetype: track.filetype,
       listens: track.listens,

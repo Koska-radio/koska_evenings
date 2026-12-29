@@ -52,14 +52,6 @@ export function upcomingWindow(now = new Date()) {
   return { start, end: new Date(start.getTime() + MAX_WINDOW_MS) };
 }
 
-/**
- * One event, with `attendeeCount`. For a recurring series, `startAt`/`endAt`
- * describe the first occurrence, not the one you clicked.
- */
-export function fetchEvent(id, signal) {
-  return fetchJson(`${API_BASE}/events/${encodeURIComponent(id)}`, { signal });
-}
-
 // ---------------------------------------------------------------------------
 // Events
 // ---------------------------------------------------------------------------

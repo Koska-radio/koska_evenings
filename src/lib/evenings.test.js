@@ -1,6 +1,5 @@
 import {
   eventKey,
-  fetchEvent,
   fetchEvents,
   fetchJson,
   fetchStreamStatus,
@@ -61,14 +60,12 @@ describe("fetchJson", () => {
 });
 
 describe("endpoints", () => {
-  test("stream status and single event use the documented paths", async () => {
+  test("stream status uses the documented path", async () => {
     respond({});
     const { signal } = new AbortController();
     await fetchStreamStatus(signal);
-    await fetchEvent("abc123", signal);
     expect(global.fetch.mock.calls).toEqual([
       ["https://api.evenings.co/v1/streams/koska-radio/public", { signal }],
-      ["https://api.evenings.co/v1/events/abc123", { signal }],
     ]);
   });
 
