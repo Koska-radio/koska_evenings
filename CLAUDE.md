@@ -100,7 +100,7 @@ npm run format                   # prettier --write .
 │   ├── ArtistInfo.jsx             # HARDCODED SYSTM collective copy + links
 │   ├── BackgroundLogo.jsx         # fixed SYSTM logo behind everything
 │   ├── Footer.jsx                 # "About Us" copy + image
-│   ├── Schedule.jsx               # YouTube embed + upcoming shows from evenings (styles: Gallery.css)
+│   ├── Schedule.jsx               # upcoming shows from evenings (styles: Gallery.css)
 │   ├── ScheduleItem.jsx           # one expandable schedule row
 │   ├── Archive.jsx                # "All mixes" grid
 │   ├── getAllTracks.jsx           # calls /.netlify/functions/getTracks, maps fields
@@ -160,7 +160,7 @@ Browser ──(no auth)──────────────► api.evening
 | Route | Component | Data |
 |---|---|---|
 | `/` | `Home` → `MainLayout` (ArtistImage, video, Setlist), `ArtistInfo`, `Footer` | Streams API (×2 polls), hardcoded SYSTM copy |
-| `/Schedule` | `Schedule` → YouTube iframe + `ScheduleItem` list | Events API, plus `getTracks` for genres and artist links |
+| `/Schedule` | `Schedule` → `ScheduleItem` list | Events API, plus `getTracks` for genres and artist links |
 | `/Gallery` | Redirects to `/Schedule` (client-side, and 301 in `netlify.toml`) | |
 | `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
 
@@ -324,7 +324,7 @@ Owner decisions D0–D10 are listed at the top of the plan. D0, D6 and D8–D10 
 - D0: keep the cleanup, drop the Archive edits (decided);
 - D1: content store backend;
 - D2: branching;
-- D3: YouTube on `/Schedule`;
+- D3: YouTube on `/Schedule` (decided 2026-12-29: removed, it belonged to the SYSTM showcase);
 - D4: env var rename;
 - D5: arch §9 answers;
 - D6: SMS embed, iframe and light theme (decided);

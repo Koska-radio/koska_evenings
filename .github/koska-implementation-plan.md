@@ -36,7 +36,7 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | D0 | **Decided 2026-12-28.** What to do with the uncommitted work on `NewPages`? | **Keep the 2026-11-15 cleanup and drop the Archive edits.** The cleanup covers deps, scripts, unused media, dead CSS, old docs and the pointer `copilot-instructions.md`. The Archive edits (card-wide link, `published === true`, debug logs) are dropped and recoverable from `git stash`. Phase 1 commits the cleanup. | Phase 1 |
 | D1 | Content store backend: Netlify Blobs or Cloudinary raw file? | **Netlify Blobs**: same platform as functions, no extra auth, editable via `netlify blobs:set`. | Phase 3 |
 | D2 | Branching. The `NewPages` branch **auto-publishes to production**. | Each phase on its own branch off `NewPages` (e.g. `phase-4-schedule`), checked via a Netlify branch deploy / deploy preview, then merged. Otherwise every agent push goes live. | All |
-| D3 | The Gallery page currently embeds a YouTube video above the schedule. Keep it on `/Schedule`? | Keep it unless you say otherwise. The architecture doc says "styling unchanged". | Phase 4 |
+| D3 | **Decided 2026-12-29.** The Gallery page embedded a YouTube video beside the schedule. Keep it on `/Schedule`? | **Removed.** It belonged to the SYSTM showcase; the tab shows only the schedule. | Phase 4 |
 | D4 | API key env var is named `REACT_APP_API_KEY`. With CRA, any `REACT_APP_*` var referenced in `src/` gets inlined into the public bundle. | Rename to `EVENINGS_API_KEY` (functions read both during transition). **[HUMAN]** add the new var in Netlify. | Phase 1 |
 | D5 | Answers to arch-doc §9 questions 1, 4, 5, 6 | Only you can answer these. Phase 0 answers 2 and 3. | Phases 5, 9 |
 | D6 | **Decided 2026-12-28.** SMS embed theme and variant? | **Light theme, iframe embed.** The owner chose light; the iframe follows the evenings guide §8 for SPAs. | Phase 9 |
@@ -257,7 +257,7 @@ Working rules:
 > - built **without Phase 3**: genres (`tags`) and the artist link (`url`) come from the matching track, found by identical image, then title (`src/lib/schedule.js`). Phase 3 is postponed until Phase 7;
 > - no "N going" count, so `fetchEvent` was removed;
 > - no recurrence label: each occurrence already has its own dated row;
-> - the YouTube video stays (D3);
+> - the YouTube video was removed (D3): it belonged to the SYSTM showcase;
 > - the Archive ▶ link part of D10 was done here.
 
 **Goal:** Implement arch-doc §4.1.

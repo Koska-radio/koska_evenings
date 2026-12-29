@@ -49,16 +49,6 @@ function Schedule() {
   return (
     <div className="gallery-container">
       <div className="gallery-content">
-        <iframe
-          src="https://www.youtube-nocookie.com/embed/x7yUjOFCPzg?si=sSDrtLpDhlsQKXB_"
-          frameBorder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerPolicy="strict-origin-when-cross-origin"
-          allowFullScreen
-          className="gallery-video"
-          title="YouTube video player"
-        ></iframe>
-
         <div className="schedule-container">
           {message && <p className="schedule-message">{message}</p>}
           {days.map(({ day, header, items }) => (
