@@ -187,7 +187,9 @@ Working rules:
 > **Status: done 2026-12-29** on branch `EveningsClient` (not merged). Notes for later phases:
 > - `normalizeEvent` keeps the title as sent, so callers still apply `splitTitle(stripAudioExt(title), host)`;
 > - if `host` is set but the title names someone else after `" w/ "`, `splitTitle` keeps the full title;
-> - browsers can't read `Retry-After` (not exposed through CORS), so `retryAfter` is `null` there. Phases 4 and 8 need their own default delay on a 429.
+> - browsers can't read `Retry-After` (not exposed through CORS), so on a 429 just wait for the next poll or reload.
+>
+> Trimmed after a review against the official docs (2026-12-29): no typed error or `retryAfter`, no client-side window check (the API returns a clear 400), no `todayInBrussels`; `normalizeEvent` only fills in empty text fields. The brief below is the original wording.
 
 **Goal:** One place for API URLs, fetch logic and Brussels-time formatting, so later phases don't copy-paste fetch code.
 
@@ -219,7 +221,7 @@ Working rules:
 
 **Acceptance criteria**
 - [ ] Tests cover DST and midnight-crossing cases and pass.
-- [ ] `fetchEvents` sends ISO timestamps and rejects windows > 45 days (unit test with mocked fetch).
+- [ ] `fetchEvents` sends ISO timestamps; `upcomingWindow` is exactly 45 days (the API rejects longer ones).
 - [ ] No component behaviour changed; build passes.
 
 ---
@@ -431,7 +433,7 @@ Working rules:
      - on `error`/`ended` while playing, or when the stream goes offline mid-play, stop and reset the UI. No immediate retry loop and no infinite spinner.
    - Text gating: `Setlist` and `KoskaRadioMarquee` show now-playing text only when `online`, because offline text fields are stale.
      The marquee shows `name` plus ` w/ host` when `host` is present.
-   - `ArtistImage`: when `online` and the stream `url` is present, the cover links to it (the current track during Always On, otherwise the show). Otherwise it keeps the station page link.
+   - `ArtistImage`: when `online` and the stream `url` is present, the cover links to it. Per the official docs that's the current track's link during Always On, otherwise the link in the station's **live broadcast details**, not the show's page (it was `https://koskaradio.net`, this site, in Phase 0), so skip it when it points here. Otherwise it keeps the station page link.
 4. New `ListenerBadge` component ("N listening"), shown only when `online` and `listeners > 0`. `listeners` is public and can lag ~30 s. Place it next to the marquee/player; style to match.
 5. Verify in devtools that exactly **one** request to the stream endpoint happens per 15 s, and none while the tab is hidden.
 6. (Needs Phase 4) On `/Schedule`, highlight the event where `online && startAt ≤ now < endAt` with an `on-air` class and a small "ON AIR" label. The API can lag at handoffs, so don't require `status === 'running'`.

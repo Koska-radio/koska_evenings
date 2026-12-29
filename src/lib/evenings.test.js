@@ -1,5 +1,4 @@
 import {
-  EveningsApiError,
   eventKey,
   fetchEvent,
   fetchEvents,
@@ -12,14 +11,12 @@ import {
   upcomingWindow,
 } from "./evenings";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const originalFetch = global.fetch;
 
-const respond = (body, { status = 200, headers = {} } = {}) =>
+const respond = (body, { status = 200 } = {}) =>
   global.fetch.mockResolvedValue({
     ok: status < 400,
     status,
-    headers: { get: (name) => headers[name] ?? null },
     json: async () => body,
   });
 
@@ -41,54 +38,25 @@ describe("fetchJson", () => {
     expect(global.fetch).toHaveBeenCalledWith("https://x.test", { signal });
   });
 
-  test("throws a typed error with status, `error` text and retryAfter", async () => {
-    respond(
-      { title: "Slow down", message: "nope", error: "Rate limited" },
-      { status: 429, headers: { "Retry-After": "12" } },
-    );
-    const err = await fetchJson("https://x.test").catch((e) => e);
-    expect(err).toBeInstanceOf(EveningsApiError);
-    expect(err).toMatchObject({
-      message: "Rate limited",
-      status: 429,
-      retryAfter: 12,
-    });
-  });
+  test("throws the API's `error` text, never `title`", async () => {
+    respond({ title: "Slow down", error: "Rate limited" }, { status: 429 });
+    await expect(fetchJson("https://x.test")).rejects.toThrow("Rate limited");
 
-  test("never falls back to `title`; a missing Retry-After is null", async () => {
     respond({ title: "Oops" }, { status: 500 });
-    await expect(fetchJson("https://x.test")).rejects.toMatchObject({
-      message: "Request failed with status 500",
-      status: 500,
-      retryAfter: null,
-    });
+    await expect(fetchJson("https://x.test")).rejects.toThrow(
+      "Request failed (500)",
+    );
   });
 
   test("handles a non-JSON error body", async () => {
     global.fetch.mockResolvedValue({
       ok: false,
       status: 502,
-      headers: { get: () => null },
       json: async () => JSON.parse("<html>"),
     });
-    await expect(fetchJson("https://x.test")).rejects.toMatchObject({
-      name: "EveningsApiError",
-      status: 502,
-    });
-  });
-
-  test("lets an abort through, even while reading an error body", async () => {
-    const abort = Object.assign(new Error("aborted"), { name: "AbortError" });
-    global.fetch.mockRejectedValueOnce(abort);
-    await expect(fetchJson("https://x.test")).rejects.toBe(abort);
-
-    global.fetch.mockResolvedValueOnce({
-      ok: false,
-      status: 500,
-      headers: { get: () => null },
-      json: () => Promise.reject(abort),
-    });
-    await expect(fetchJson("https://x.test")).rejects.toBe(abort);
+    await expect(fetchJson("https://x.test")).rejects.toThrow(
+      "Request failed (502)",
+    );
   });
 });
 
@@ -124,28 +92,11 @@ describe("endpoints", () => {
     expect(options.signal).toBe(signal);
   });
 
-  test("fetchEvents rejects bad windows without calling the API", async () => {
-    const start = new Date("2026-12-28T00:00:00Z");
-    const after = (ms) => new Date(start.getTime() + ms);
-    await expect(
-      fetchEvents({ start, end: after(45 * DAY_MS + 1) }),
-    ).rejects.toThrow("longer than 45 days");
-    await expect(fetchEvents({ start, end: after(-1) })).rejects.toThrow(
-      "ends before it starts",
-    );
-    await expect(fetchEvents({ start, end: new Date("x") })).rejects.toThrow(
-      "Invalid",
-    );
-    expect(global.fetch).not.toHaveBeenCalled();
-  });
-
-  test("upcomingWindow starts 6 h early and is accepted by fetchEvents", async () => {
-    respond([]);
+  test("upcomingWindow starts 6 h early and spans exactly 45 days", () => {
     // Spans the late-March DST change: the window is absolute time.
     const window = upcomingWindow(new Date("2026-03-20T12:00:00Z"));
     expect(window.start.toISOString()).toBe("2026-03-20T06:00:00.000Z");
     expect(window.end.toISOString()).toBe("2026-05-04T06:00:00.000Z");
-    await expect(fetchEvents(window)).resolves.toEqual([]);
   });
 });
 
@@ -162,51 +113,37 @@ describe("events", () => {
     );
   });
 
-  test("normalizeEvent fills in empty fields and drops undocumented ones", () => {
+  test("normalizeEvent fills in empty text and keeps everything else", () => {
     const times = {
       startAt: "2026-07-07T20:00:00.000Z",
       endAt: "2026-07-07T22:00:00.000Z",
     };
     expect(
       normalizeEvent({
-        id: "abc",
+        id: "a",
         title: " ",
         host: null,
         description: null,
-        image: "",
-        status: "scheduled",
-        internal: 1,
         ...times,
       }),
     ).toEqual({
-      id: "abc",
+      id: "a",
       title: "Untitled show",
       host: "",
       description: "",
-      image: null,
-      timezone: "Europe/Brussels",
-      recurrence: "none",
-      status: "scheduled",
-      url: null,
       ...times,
     });
-  });
 
-  test("normalizeEvent keeps documented values", () => {
-    const event = {
-      id: "abc",
+    const full = {
+      id: "b",
       title: "Show w/ Guest.mp3",
       host: "Guest",
       description: "Text",
-      image: "https://cdn.test/a.jpg",
-      startAt: "2026-07-07T20:00:00.000Z",
-      endAt: "2026-07-07T22:00:00.000Z",
-      timezone: "Europe/London",
       recurrence: "weekly",
-      status: "running",
-      url: "https://evenings.fm/e/abc",
+      url: "https://evenings.fm/e/b",
+      ...times,
     };
-    expect(normalizeEvent(event)).toEqual(event);
+    expect(normalizeEvent(full)).toEqual(full);
   });
 });
 

@@ -48,12 +48,6 @@ export function brusselsDayKey(startAt) {
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Today's Brussels day, for display and comparing with brusselsDayKey. Never
- * send it to the API, which reads a bare date as a UTC day.
- */
-export const todayInBrussels = (now = new Date()) => brusselsDayKey(now);
-
 /** Seconds → "h:mm:ss" or "m:ss". The API uses 0 for an unknown duration. */
 export function formatDuration(seconds) {
   if (!(seconds > 0)) return "Duration unknown";

@@ -3,7 +3,6 @@ import {
   formatDayHeader,
   formatDuration,
   formatTimeRange,
-  todayInBrussels,
 } from "./time";
 
 describe("formatTimeRange", () => {
@@ -92,7 +91,6 @@ describe("Brussels day", () => {
   ])("%s", (_name, startAt, key, header) => {
     expect(brusselsDayKey(startAt)).toBe(key);
     expect(formatDayHeader(startAt)).toBe(header);
-    expect(todayInBrussels(new Date(startAt))).toBe(key);
   });
 
   test("a weekly 20:00 show stays at 20:00 across the autumn change", () => {

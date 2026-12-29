@@ -251,14 +251,14 @@ any evenings integration. This section is a short summary plus Koska-specific no
 
 - **Base:** `https://api.evenings.co/v1` (`.co` for API and media, `.fm` for web pages). The documented paths have **no trailing slash**. Current code uses `/public/` and `/tracks/`, which still work; new code uses the documented form.
 - **Auth:** Streams and Events are public. **Tracks need the API key, server-side only.** The key can also write and delete tracks, so site code never calls write endpoints. Publish and unpublish need a session token, so never.
-- **Errors:** JSON `{title, error}`. Read **`error`** only. On `429`, honour `Retry-After`. **Browsers can't read that header** (it isn't in the API's `Access-Control-Expose-Headers`, checked 2026-12-29), so `EveningsApiError.retryAfter` is `null` there and browser code needs its own default delay. A function returns `502` + JSON on any other upstream failure.
+- **Errors:** JSON `{title, error}`. Read **`error`** only. On `429`, honour `Retry-After`. **Browsers can't read that header** (it isn't in the API's `Access-Control-Expose-Headers`, checked 2026-12-29), so there just wait for the next poll or reload. A function returns `502` + JSON on any other upstream failure.
 - **Rate limits:** 100 req/min per IP. **50/min** for the events list, get event and stream status.
   Browser calls use each visitor's IP; **all functions share one Netlify IP**. Functions must therefore cache (CDN headers) and page sequentially: **≥ 1.3 s between events calls**, ≥ 0.7 s between tracks calls.
 - **Stream** (`/streams/koska-radio/public`):
   - Poll no faster than 10 s; we use 15 s.
   - Text fields are stale when offline, so **gate on `online`**.
   - `listeners` is public, so no key is needed.
-  - `url` is the listener link: the current track during Always On, otherwise the show.
+  - `url` is the listener link: the current track's link during Always On, otherwise the link in the station's live broadcast details (**not** the show's page).
 - **Events** (`/stations/koska-radio/events`):
   - Send **full ISO UTC timestamps**. A date-only value means a UTC day, not a Brussels day.
   - A window spans **≤ 45 days**, with no pagination.

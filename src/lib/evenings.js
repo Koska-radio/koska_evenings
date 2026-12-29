@@ -10,47 +10,18 @@ export const API_BASE = "https://api.evenings.co/v1";
 
 const HOUR_MS = 60 * 60 * 1000;
 const MAX_WINDOW_MS = 45 * 24 * HOUR_MS;
-const DEFAULT_TIMEZONE = "Europe/Brussels";
 
 // ---------------------------------------------------------------------------
 // Fetching
 // ---------------------------------------------------------------------------
 
-/** An HTTP error response. Network failures and aborts keep their native error. */
-export class EveningsApiError extends Error {
-  constructor(message, { status, retryAfter = null }) {
-    super(message);
-    this.name = "EveningsApiError";
-    this.status = status;
-    // Seconds, or null if unknown. The API doesn't list Retry-After in
-    // Access-Control-Expose-Headers (checked 2026-12-29), so in a browser this
-    // is null even on a 429: callers need their own default delay.
-    this.retryAfter = retryAfter;
-  }
-}
-
-const parseRetryAfter = (header) =>
-  /^\d+$/.test(header ?? "") ? Number(header) : null;
-
 export async function fetchJson(url, { signal } = {}) {
   const response = await fetch(url, { signal });
   if (response.ok) return response.json();
 
-  let reason;
-  try {
-    // `error` is the only stable field; `title` is presentation copy.
-    reason = (await response.json())?.error;
-  } catch (err) {
-    if (err?.name === "AbortError") throw err;
-    // Otherwise the body wasn't JSON; the status is all we know.
-  }
-  throw new EveningsApiError(
-    reason || `Request failed with status ${response.status}`,
-    {
-      status: response.status,
-      retryAfter: parseRetryAfter(response.headers.get("Retry-After")),
-    },
-  );
+  // `error` is the only stable field in an error body; `title` may change.
+  const body = await response.json().catch(() => null);
+  throw new Error(body?.error || `Request failed (${response.status})`);
 }
 
 export function fetchStreamStatus(signal) {
@@ -58,18 +29,11 @@ export function fetchStreamStatus(signal) {
 }
 
 /**
- * Public events whose START falls between two Dates, at most 45 days apart.
- * Always sends full timestamps: the API reads a bare date as a UTC day, which
- * isn't a Brussels day.
+ * Public events whose START falls between two Dates, at most 45 days apart (the
+ * API rejects longer ranges). Always sends full timestamps: the API reads a
+ * bare date as a UTC day, which isn't a Brussels day.
  */
-export async function fetchEvents({ start, end, signal }) {
-  const span = end.getTime() - start.getTime();
-  if (Number.isNaN(span)) throw new RangeError("Invalid event window date");
-  if (span < 0) throw new RangeError("Event window ends before it starts");
-  if (span > MAX_WINDOW_MS) {
-    throw new RangeError("Event window is longer than 45 days");
-  }
-
+export function fetchEvents({ start, end, signal }) {
   const params = new URLSearchParams({
     startDate: start.toISOString(),
     endDate: end.toISOString(),
@@ -104,24 +68,16 @@ export function fetchEvent(id, signal) {
 export const eventKey = ({ id, startAt, endAt }) => `${id}-${startAt}-${endAt}`;
 
 /**
- * Documented event fields with fallbacks for empty ones. `title` stays as the
- * API sent it (trimmed): use stripAudioExt + splitTitle for display.
+ * Fills in the text fields the API may leave empty or null (`image` can be too:
+ * check it before rendering). `title` stays as sent: use stripAudioExt +
+ * splitTitle for display.
  */
-export function normalizeEvent(event) {
-  return {
-    id: event.id,
-    title: event.title?.trim() || "Untitled show",
-    host: event.host?.trim() || "",
-    description: event.description?.trim() || "",
-    image: event.image || null,
-    startAt: event.startAt,
-    endAt: event.endAt,
-    timezone: event.timezone || DEFAULT_TIMEZONE,
-    recurrence: event.recurrence || "none",
-    status: event.status,
-    url: event.url || null,
-  };
-}
+export const normalizeEvent = (event) => ({
+  ...event,
+  title: event.title?.trim() || "Untitled show",
+  host: event.host?.trim() || "",
+  description: event.description?.trim() || "",
+});
 
 // ---------------------------------------------------------------------------
 // Titles and tags (events and tracks)
