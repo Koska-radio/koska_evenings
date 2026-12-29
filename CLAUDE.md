@@ -179,7 +179,7 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 | `Setlist` | Scrolling `description` over `/videos/waterfall.mp4` | Shows "No setlist data available" when description is empty |
 | `KoskaRadioMarquee` | `name` repeated 3× in a CSS marquee | Renders a "Loading…" div in the navbar |
 | `Schedule` | Shows that haven't ended, grouped by Brussels day. Matches each event to its track (`findTrack`: same image, else same title) for genres and the artist link | Fetches the raw `getTracks` list because upcoming shows' tracks are unpublished. A track failure only hides genres and artist links. Live shows have no track |
-| `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; click to expand | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website/rsvp, default `→` |
+| `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; click to expand | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website, default `→` |
 | `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to `weblink`) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
 | `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink` is always `https://evenings.fm/koska-radio/tracks/<id>` (D10; `url` is often an Instagram). Keeps `published !== false` | Function returns whitelisted fields only |
 | `ArtistInfo` | Hardcoded SYSTM showcase text + 3 links | Replaced by content store in Phase 7 |

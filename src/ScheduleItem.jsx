@@ -19,7 +19,6 @@ const ScheduleItem = ({ time, title, artist, description, image, genres, links }
       case 'instagram': return '◎';
       case 'spotify': return '●';
       case 'website': return '◈';
-      case 'rsvp': return '✓';
       default: return '→';
     }
   };

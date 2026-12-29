@@ -42,7 +42,7 @@ export function artistLink(url) {
 
 function toItem(event, tracks) {
   const track = findTrack(event, tracks);
-  const { title, host, description, image, startAt, endAt, url } =
+  const { title, host, description, image, startAt, endAt } =
     normalizeEvent(event);
   const { show, host: artist } = splitTitle(stripAudioExt(title), host);
   return {
@@ -53,7 +53,7 @@ function toItem(event, tracks) {
     description,
     image,
     genres: parseTags(track?.tags).join(", "),
-    links: { ...artistLink(track?.url), ...(url && { rsvp: url }) },
+    links: artistLink(track?.url),
   };
 }
 

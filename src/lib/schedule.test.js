@@ -37,7 +37,6 @@ test("maps an event plus its track to a schedule row", () => {
           genres: "jazz, ambient",
           links: {
             instagram: "https://www.instagram.com/guest/",
-            rsvp: "https://evenings.fm/e/a",
           },
         },
       ],
