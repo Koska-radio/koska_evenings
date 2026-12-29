@@ -1,5 +1,5 @@
 /* ==========================================
-   GALLERY PAGE STYLES
+   SCHEDULE PAGE STYLES (formerly Gallery)
    ========================================== */
 
 .gallery-container {
@@ -38,6 +38,25 @@
   list-style: none;
   padding: 0;
   margin: 0;
+}
+
+.schedule-day {
+  margin: 24px 0 8px;
+  padding-left: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #333;
+}
+
+section:first-child > .schedule-day {
+  margin-top: 0;
+}
+
+.schedule-message {
+  padding-left: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #444;
 }
 
 /* Schedule Item */
@@ -98,6 +117,7 @@
 
 .schedule-item.expanded .schedule-item-description {
   max-height: 300px;
+  overflow-y: auto; /* tracklists are often longer than this */
   opacity: 1;
   margin-top: 12px;
   padding: 12px;
@@ -112,8 +132,15 @@
 }
 
 .schedule-item.expanded .schedule-item-content {
-  max-height: 500px;
+  max-height: 800px;
   opacity: 1;
+}
+
+.schedule-item-image {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  margin-top: 12px;
 }
 
 /* Genres */

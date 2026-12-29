@@ -38,6 +38,12 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# Must stay above the catch-all: the first matching rule wins
+[[redirects]]
+  from = "/Gallery"
+  to = "/Schedule"
+  status = 301
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
