@@ -253,6 +253,13 @@ Working rules:
 
 ## Phase 4 — Schedule tab (replaces Gallery) — *Priority 1*
 
+> **Status: done 2026-12-29** on branch `phase-4-schedule` (not merged). Agreed changes from the brief below:
+> - built **without Phase 3**: genres (`tags`) and the artist link (`url`) come from the matching track, found by identical image, then title (`src/lib/schedule.js`). Phase 3 is postponed until Phase 7;
+> - no "N going" count, so `fetchEvent` was removed;
+> - no recurrence label: each occurrence already has its own dated row;
+> - the YouTube video stays (D3);
+> - the Archive ▶ link part of D10 was done here.
+
 **Goal:** Implement arch-doc §4.1.
 
 **Prerequisites:** Phases 0, 2, 3. Decision D3.

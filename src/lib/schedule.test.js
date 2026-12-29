@@ -118,7 +118,7 @@ test.each([
   ["soundcloud.com/x", { soundcloud: "https://soundcloud.com/x" }],
   ["https://artist.example/", { website: "https://artist.example/" }],
   ["https://evenings.fm/koska-radio/tracks/1", {}],
-  ["javascript:alert(1)", {}],
+  ["data:text/html,x", {}],
   ["", {}],
   [null, {}],
 ])("artistLink(%p) is %p", (url, expected) => {
