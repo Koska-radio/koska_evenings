@@ -184,6 +184,11 @@ Working rules:
 
 ## Phase 2 — Shared evenings client and time utilities
 
+> **Status: done 2026-12-29** on branch `EveningsClient` (not merged). Notes for later phases:
+> - `normalizeEvent` keeps the title as sent, so callers still apply `splitTitle(stripAudioExt(title), host)`;
+> - if `host` is set but the title names someone else after `" w/ "`, `splitTitle` keeps the full title;
+> - browsers can't read `Retry-After` (not exposed through CORS), so `retryAfter` is `null` there. Phases 4 and 8 need their own default delay on a 429.
+
 **Goal:** One place for API URLs, fetch logic and Brussels-time formatting, so later phases don't copy-paste fetch code.
 
 **Prerequisites:** Phase 0 report (confirmed base URL, endpoints and field names).

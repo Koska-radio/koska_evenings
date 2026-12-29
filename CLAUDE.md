@@ -1,7 +1,7 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-29** (Phase 1 complete on branch `phase-1-housekeeping`, including the merge of GitHub's `NewPages`). The evenings.fm
+Last verified against the code on **2026-12-29** (Phase 1 merged into `NewPages`; Phase 2 complete on branch `EveningsClient`). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
 
 ---
@@ -20,7 +20,7 @@ toward the target architecture. These are the only project docs:
 | `CLAUDE.md` (this file) | **Single guide** to the current code, rules, evenings essentials and known issues | Current |
 | `.github/evenings_API_docs.md` | **Canonical evenings.fm API reference** for this project (endpoints, fields, rate limits, player and schedule patterns) | Verified 2026-12-28 |
 | `.github/system-design.md` | **Target architecture.** What we're building and why | Agreed, pre-implementation (2026-11-14; API corrections 2026-12-28) |
-| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0–1 done 2026-12-28 (aligned with the API guide) |
+| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0–1 done 2026-12-28, Phase 2 done 2026-12-29 (aligned with the API guide) |
 
 `.github/copilot-instructions.md` is only a pointer to this file; don't add guidance there.
 If these docs disagree, **stop and ask**. Don't pick one silently. For anything about the evenings
@@ -106,6 +106,9 @@ npm run format                   # prettier --write .
 │   ├── Archive.jsx                # "All mixes" grid
 │   ├── getAllTracks.jsx           # calls /.netlify/functions/getTracks, maps fields
 │   ├── *.css                      # one global stylesheet per component (see §3.5)
+│   ├── lib/                       # shared logic, unit-tested; no component uses it yet (Phases 4 and 8)
+│   │   ├── evenings.js            # evenings client (stream, events) + event/title/tag helpers
+│   │   └── time.js                # Brussels-time and duration formatting
 │   ├── images/                    # 4 images, ~1 MB, all in use
 │   ├── App.test.js                # App smoke test (fetch + axios mocked)
 │   └── setupTests.js              # jest-dom + TextEncoder polyfill
@@ -121,15 +124,16 @@ auto-publishes) and `main`. Other contributors push to GitHub too.
 turned out to be **12 commits behind GitHub**. The January 2026 Archive and logo changes had never been
 pulled, so Phase 1 had to merge them in to clear PR conflicts.
 
-Phase 1 lives on branch **`phase-1-housekeeping`** (PR into `NewPages`, not yet merged as of 2026-12-29).
-It commits:
+Phase 2 lives on branch **`EveningsClient`** (off `origin/NewPages`, local only as of 2026-12-29).
+
+Phase 1 (`phase-1-housekeeping`) was merged into `NewPages` through PR #5. It committed:
 - the 2026-11-15 cleanup;
 - the docs;
 - untracking of `build/` and `.DS_Store`;
 - the test baseline;
 - the `EVENINGS_API_*` fallback.
 
-It also merges `origin/NewPages` and deletes the unused `Spline.jsx` and `ScheduleWidget.jsx`.
+It also merged `origin/NewPages` and deleted the unused `Spline.jsx` and `ScheduleWidget.jsx`.
 
 Decision D0 dropped the old uncommitted Archive edits (card-wide link, `published === true`, debug logs).
 They're recoverable from `git stash` (`D0 (2026-12-28): …`). Don't re-apply them unless asked.
@@ -247,7 +251,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 
 - **Base:** `https://api.evenings.co/v1` (`.co` for API and media, `.fm` for web pages). The documented paths have **no trailing slash**. Current code uses `/public/` and `/tracks/`, which still work; new code uses the documented form.
 - **Auth:** Streams and Events are public. **Tracks need the API key, server-side only.** The key can also write and delete tracks, so site code never calls write endpoints. Publish and unpublish need a session token, so never.
-- **Errors:** JSON `{title, error}`. Read **`error`** only. On `429`, honour `Retry-After`. A function returns `502` + JSON on any other upstream failure.
+- **Errors:** JSON `{title, error}`. Read **`error`** only. On `429`, honour `Retry-After`. **Browsers can't read that header** (it isn't in the API's `Access-Control-Expose-Headers`, checked 2026-12-29), so `EveningsApiError.retryAfter` is `null` there and browser code needs its own default delay. A function returns `502` + JSON on any other upstream failure.
 - **Rate limits:** 100 req/min per IP. **50/min** for the events list, get event and stream status.
   Browser calls use each visitor's IP; **all functions share one Netlify IP**. Functions must therefore cache (CDN headers) and page sequentially: **≥ 1.3 s between events calls**, ≥ 0.7 s between tracks calls.
 - **Stream** (`/streams/koska-radio/public`):
@@ -304,7 +308,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 |---|---|---|
 | 0 | Verify evenings API against real data (**read-only, no repo changes**). **Done 2026-12-28**, see §8.3 | — |
 | 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback). **Done 2026-12-28** on `phase-1-housekeeping` | — |
-| 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests) | 1 |
+| 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests). **Done 2026-12-29** on `EveningsClient` | 1 |
 | 3 | Content store + `getContent` + schema + validator | 1 |
 | 4 | Schedule tab replaces Gallery | 0, 2, 3 |
 | 5 | `getTracks` pagination + `getPastEvents` | 0, 1 |
