@@ -489,8 +489,9 @@ Working rules:
 
 **[HUMAN] first:**
 - Create the Cloudinary account (free plan); note the **cloud name** (not secret).
-- Create the `Website/` folder in Google Drive; compress the 24 MB homepage video (target < 10 MB) and upload the six assets in use to Cloudinary with stable public IDs, e.g. `koska/hero` (DoomscrollShort.mp4), `koska/waterfall` (waterfall.mp4), `koska/schedule-bg` (schedule_background.png), `koska/logo` (koska.webp), `koska/footer` (koska copy.jpg), `koska/systm-logo` (SYSTM-logo-logo.png).
+- Create the `Website/` folder in Google Drive; compress the 24 MB homepage video (target < 10 MB) and upload the five assets in use to Cloudinary with stable public IDs, e.g. `koska/hero` (DoomscrollShort.mp4), `koska/waterfall` (waterfall.mp4), `koska/schedule-bg` (schedule_background.png), `koska/logo` (koska.webp), `koska/footer` (koska copy.jpg).
 - Put those public IDs into the content store (`site.heroVideo` etc.).
+- Upload the new page background, if you want one. The old SYSTM background was removed from every page on 2026-12-29 (its file is in git history). The site needs an **optional** `site.background` ID: no ID, no background.
 - The agent may **prepare** re-encoded files and an `ffmpeg` command list in a scratch directory outside the repo, if you want help with this step.
 
 **Agent steps**

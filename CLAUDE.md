@@ -98,7 +98,6 @@ npm run format                   # prettier --write .
 │   ├── KoskaRadioMarquee.jsx      # now-playing name in navbar (polls every 30s)
 │   ├── PlayButton.jsx             # <audio> with HARDCODED stream URL
 │   ├── ArtistInfo.jsx             # HARDCODED SYSTM collective copy + links
-│   ├── BackgroundLogo.jsx         # fixed SYSTM logo behind everything
 │   ├── Footer.jsx                 # "About Us" copy + image
 │   ├── Schedule.jsx               # upcoming shows from evenings (styles: Gallery.css)
 │   ├── ScheduleItem.jsx           # one expandable schedule row
@@ -109,7 +108,7 @@ npm run format                   # prettier --write .
 │   │   ├── evenings.js            # evenings client (stream, events) + event/title/tag helpers
 │   │   ├── schedule.js            # events + tracks -> Schedule rows
 │   │   └── time.js                # Brussels-time and duration formatting
-│   ├── images/                    # 4 images, ~1 MB, all in use
+│   ├── images/                    # 3 images, ~1 MB, all in use
 │   ├── App.test.js                # App smoke test (fetch + axios mocked)
 │   └── setupTests.js              # jest-dom + TextEncoder polyfill
 ├── build/                         # local build output, gitignored
@@ -165,7 +164,7 @@ Browser ──(no auth)──────────────► api.evening
 | `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
 
 The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`, not a link), NavLinks Home/Schedule/Archive, `PlayButton`,
-`KoskaRadioMarquee`. `BackgroundLogo` (SYSTM logo) sits fixed behind all pages. Route paths are
+`KoskaRadioMarquee`. There is no page background: the SYSTM logo was removed on 2026-12-29, and a new one will come from Cloudinary. Route paths are
 **case-sensitive and capitalised** (`/Schedule`, `/Archive`). `netlify.toml` has an SPA catch-all
 (`/* → /index.html 200`), so hard reloads of client routes work.
 
@@ -206,7 +205,7 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
   `'Courier New'` for schedule details), translucent white panels with `backdrop-filter: blur`,
   platform hover colours (SoundCloud `#ff5500`, Instagram `#e4405f`, Spotify `#1db954`).
 - Breakpoints used everywhere: `1024px`, `768px`, `480px`. Check new UI at 375 px.
-- `App.css` documents the z-index stack: navbar 1000, logos 10, main 1, background -1.
+- `App.css` documents the z-index stack: navbar 1000, logos 10, main 1.
 
 ### 3.6 Media
 
@@ -215,7 +214,6 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 | `public/videos/DoomscrollShort.mp4` | `MainLayout` hero (parallax) | 24.9 MB |
 | `public/videos/waterfall.mp4` | `Setlist` background | 6.2 MB |
 | `src/images/koska.webp` | navbar logo | 247 KB |
-| `src/images/SYSTM-logo-logo.png` | `BackgroundLogo` | 35 KB |
 | `src/images/schedule_background.png` | `ArtistImage` offline fallback | 455 KB |
 | `src/images/koska copy.jpg` | `Footer` | 254 KB |
 
@@ -460,3 +458,4 @@ Everything here is recoverable from git history if ever needed.
 - **Docs:** `SERVERLESS_IMPLEMENTATION.md` (Dec 2025 change log for the `getTracks` proxy, superseded by §3.4/§7) and the long-form `.github/copilot-instructions.md` (superseded by this file; now a pointer).
   Treat old claims from them as unreliable: the marquee polls every 30 s, not 3 s; there's no `.env.example`; videos never need copying into `build/`.
 - **`src/Spline.jsx` and `src/ScheduleWidget.jsx`:** came back with the Jan 2026 `MainCopy` merge, unused, and deleted in Phase 1. `ScheduleWidget` embedded the schedule from the station's pre-evenings self-hosted radio (`radio.koskaradio.net`).
+- **`src/BackgroundLogo.jsx` and `src/images/SYSTM-logo-logo.png`:** the previous showcase's background on every page, removed on 2026-12-29.

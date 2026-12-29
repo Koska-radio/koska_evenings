@@ -3,7 +3,6 @@ import "./App.css";
 import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom';
 import PlayButton from "./PlayButton";
 import Home from "./Home";
-import BackgroundLogo from "./BackgroundLogo";
 import Schedule from "./Schedule"
 import Archive from "./Archive"
 import catface from "./images/koska.webp";
@@ -13,7 +12,6 @@ function App() {
   return (
     <BrowserRouter>
       <div className="app">
-        <BackgroundLogo />
         <header className="navbar">
           <img src={catface} alt="Koska Logo" className="koska-logo" />
           <nav className="nav-links">
