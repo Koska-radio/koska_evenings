@@ -15,11 +15,11 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | 0, 1, 2, 4 | **Done and live** (PRs #5 and #6, merged into `NewPages`) |
 | 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
 | 3, 10 | To do together, Step 2. The owner has a Cloudinary account and has uploaded files |
-| 8 | **Done 2026-12-30** on `PlayerRefactor`; to be merged |
+| 8 | **Done and live 2026-12-30** (PR #7) |
 | 9 | To do, Step 3 |
 | 6, 7 | To do with the rest of 5, Step 4 |
 
-### Step 1: Player, now playing and RSVP removal (Phase 8). Done 2026-12-30, not merged yet
+### Step 1: Player, now playing and RSVP removal (Phase 8). Done and live 2026-12-30
 
 Goes first because it needs nothing from the owner and shows air on Friday 1 January 2027. Pressing ▶ while off air currently looks like it's playing, with no sound.
 
@@ -42,6 +42,8 @@ Goes first because it needs nothing from the owner and shows air on Friday 1 Jan
 Goal: swap or add graphics and Home text **without a deploy**, then delete `public/videos/` and `src/images/`. `public/index.html`, `manifest.json` and `meow.ico` stay.
 
 - **First, settle D1:** test how quickly a replaced file shows up at the same Cloudinary URL. If it's quick enough, keep the content file in Cloudinary, so the team edits everything in one place without a terminal. Otherwise use Netlify Blobs.
+- **Measured 2026-12-30:** Cloudinary tells browsers to keep an image for **30 days**, with or without the version (`v…`) in its URL. So replacing a file under the same URL doesn't reach returning visitors. For graphics, the content file must hold the **full URL including the version**: replace the image, paste its new URL. That makes the D1 test only about the content file itself, which the site can fetch without the browser cache.
+- The page background is done (branch `cloudinary-content`), with its URL in `App.css` until the content file exists.
 - First version of the content file: the two SYSTM videos (for the Archive), logo, offline image, footer image, an **optional** page background (none set = white page), and the showcase text on Home. Leave out `artists[]`: genres and artist links already come from tracks.
 - Validate the content file, and fall back safely if it's missing or broken.
 - **[HUMAN]** before starting: the Cloudinary URL of each file and what it's for; new Home text to replace SYSTM's. The original homepage video was 24 MB: aim for under 10 MB.

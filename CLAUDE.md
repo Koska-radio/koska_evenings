@@ -1,7 +1,7 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-29** (Phases 0, 1, 2 and 4 are done and live). The evenings.fm
+Last verified against the code on **2026-12-29** (Phases 0, 1, 2, 4 and 8 are done and live). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
 
 ---
@@ -168,7 +168,7 @@ Browser ──(no auth)──────────────► api.evening
 | `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
 
 The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`, not a link), NavLinks Home/Schedule/Archive, `PlayButton`,
-`KoskaRadioMarquee`. There is no page background: the SYSTM logo was removed on 2026-12-29, and a new one will come from Cloudinary. Route paths are
+`KoskaRadioMarquee`. The page background is a pastel image from Cloudinary, set in `App.css` (`body::before`) since 2026-12-30. Route paths are
 **case-sensitive and capitalised** (`/Schedule`, `/Archive`). `netlify.toml` has an SPA catch-all
 (`/* → /index.html 200`), so hard reloads of client routes work.
 
@@ -319,7 +319,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks` pagination + `getPastEvents` | 0, 1 |
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
-| 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done 2026-12-30, on `PlayerRefactor`, not merged** | 2 (4 for highlight) |
+| 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done and live 2026-12-30** (PR #7) | 2 (4 for highlight) |
 | 9 | **Step 3.** SMS signup slot on Home | 1 |
 | 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 
