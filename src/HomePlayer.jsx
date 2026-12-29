@@ -1,6 +1,7 @@
 import React from "react";
 import "./HomePlayer.css";
-import offlineImage from "./images/schedule_background.png";
+import { useContent } from "./ContentProvider";
+import { DEFAULT_CONTENT, resized } from "./lib/content";
 import ListenerBadge from "./ListenerBadge";
 import { useNowPlaying } from "./NowPlayingProvider";
 import PlayButton from "./PlayButton";
@@ -11,7 +12,10 @@ const STATION_PAGE = "https://evenings.fm/koska-radio";
 /** The cover, which opens the station's own player on evenings.fm. */
 function Cover() {
   const { online, image, loading } = useNowPlaying();
+  const { offAirCover, loading: contentLoading } = useContent();
   const showCover = online && image;
+  // Only the built-in off-air picture is made to be shown inverted.
+  const isBuiltIn = !showCover && offAirCover === DEFAULT_CONTENT.offAirCover;
 
   return (
     <a
@@ -21,11 +25,11 @@ function Cover() {
       className="home-player-cover"
     >
       <div className="home-player-image">
-        {!loading && (
+        {!loading && (showCover || !contentLoading) && (
           <img
-            src={showCover ? image : offlineImage}
+            src={showCover ? image : resized(offAirCover, 720)}
             alt=""
-            className={showCover ? "" : "offline-image"}
+            className={isBuiltIn ? "offline-image" : ""}
           />
         )}
       </div>

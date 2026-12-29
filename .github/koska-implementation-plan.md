@@ -14,7 +14,7 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 |---|---|
 | 0, 1, 2, 4 | **Done and live** (PRs #5 and #6, merged into `NewPages`) |
 | 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
-| 3, 10 | To do together, Step 2. The owner has a Cloudinary account and has uploaded files |
+| 3, 10 | **Built** (Step 2, branch `cloudinary-content`): content file and page background. Waiting for uploads |
 | 8 | **Done and live 2026-12-30** (PR #7) |
 | 9 | To do, Step 3 |
 | 6, 7 | To do with the rest of 5, Step 4 |
@@ -41,9 +41,10 @@ Goes first because it needs nothing from the owner and shows air on Friday 1 Jan
 
 Goal: swap or add graphics and Home text **without a deploy**, then delete `public/videos/` and `src/images/`. `public/index.html`, `manifest.json` and `meow.ico` stay.
 
-- **First, settle D1:** test how quickly a replaced file shows up at the same Cloudinary URL. If it's quick enough, keep the content file in Cloudinary, so the team edits everything in one place without a terminal. Otherwise use Netlify Blobs.
-- **Measured 2026-12-30:** Cloudinary tells browsers to keep an image for **30 days**, with or without the version (`v…`) in its URL. So replacing a file under the same URL doesn't reach returning visitors. For graphics, the content file must hold the **full URL including the version**: replace the image, paste its new URL. That makes the D1 test only about the content file itself, which the site can fetch without the browser cache.
-- The page background is done (branch `cloudinary-content`), with its URL in `App.css` until the content file exists.
+- **D1 decided 2026-12-30:** the content file is `koska-content.json` in Cloudinary, edited by hand. The team is comfortable with JSON, so no CMS and no Netlify Blobs. **Built** on branch `cloudinary-content`; editors use `.github/content-guide.md`.
+- **Measured 2026-12-30:** Cloudinary tells browsers to keep an image for **30 days**, so replacing a file under the same URL doesn't reach returning visitors. The content file therefore holds each graphic's **full URL including the version** (`v…`).
+- Cloudinary's servers also cache files for 30 days and ignore `?query` strings, but any version number in the path returns the newest file. The site uses one that changes every 5 minutes, so edits show within 5 minutes.
+- **Left to do:** **[HUMAN]** upload `koska-content.json` and the three graphics; then delete `src/images/` and use the Cloudinary URLs as fallbacks.
 - First version of the content file: the two SYSTM videos (for the Archive), logo, offline image, footer image, an **optional** page background (none set = white page), and the showcase text on Home. Leave out `artists[]`: genres and artist links already come from tracks.
 - Validate the content file, and fall back safely if it's missing or broken.
 - **[HUMAN]** before starting: the Cloudinary URL of each file and what it's for; new Home text to replace SYSTM's. The original homepage video was 24 MB: aim for under 10 MB.
@@ -96,7 +97,7 @@ Goal: SYSTM gets its own page with its 10 published mixes, and new shows join th
 | # | Decision | Recommendation | Blocks |
 |---|---|---|---|
 | D0 | **Decided 2026-12-28.** What to do with the uncommitted work on `NewPages`? | **Keep the 2026-11-15 cleanup and drop the Archive edits.** The cleanup covers deps, scripts, unused media, dead CSS, old docs and the pointer `copilot-instructions.md`. The Archive edits (card-wide link, `published === true`, debug logs) are dropped and recoverable from `git stash`. Phase 1 commits the cleanup. | Phase 1 |
-| D1 | **Open, revised 2026-12-29.** Content store backend: Netlify Blobs or Cloudinary raw file? | **Cloudinary raw file, if replaced files show up quickly enough** (test first): the team edits graphics and text in one place, without a terminal. Otherwise Netlify Blobs. The owner hasn't confirmed this yet. | Phase 3 |
+| D1 | **Decided 2026-12-30.** Content store backend: Netlify Blobs or Cloudinary raw file? | **Cloudinary raw file**, `koska-content.json`, read directly by the browser and edited by hand. A CMS (Sanity) was considered and not chosen. | Phase 3 |
 | D2 | Branching. The `NewPages` branch **auto-publishes to production**. | Each phase on its own branch off `NewPages` (e.g. `phase-4-schedule`), checked via a Netlify branch deploy / deploy preview, then merged. Otherwise every agent push goes live. | All |
 | D3 | **Decided 2026-12-29.** The Gallery page embedded a YouTube video beside the schedule. Keep it on `/Schedule`? | **Removed.** It belonged to the SYSTM showcase; the tab shows only the schedule. | Phase 4 |
 | D4 | **Done 2026-12-29.** API key env var is named `REACT_APP_API_KEY`. With CRA, any `REACT_APP_*` var referenced in `src/` gets inlined into the public bundle. | Rename to `EVENINGS_API_KEY` (functions read both during transition). **[HUMAN]** add the new var in Netlify. | Phase 1 |
@@ -290,7 +291,7 @@ Working rules:
 
 ## Phase 3 — Content store and `getContent` function
 
-> **Read first:** part of Step 2 in "Where we are and what's next". Storage (D1) is open, and `artists[]` is left out of the first version.
+> **Read first:** part of Step 2 in "Where we are and what's next". **Superseded by D1 (2026-12-30):** the content file is in Cloudinary and there is no `getContent` function. See Step 2.
 
 **Goal:** Store and serve the small JSON document from arch-doc §5, kept outside git, with a stable frontend contract.
 

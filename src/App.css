@@ -7,20 +7,18 @@
  * 1000: .navbar - Top navigation bar
  * 10: .koska-logo - Navbar logo
  * 1: .main-container - Main content wrapper
- * -1: body::before - Page background
+ * -1: .page-background - Page background
  */
 
-/* Page background, from Cloudinary (without it the page is plain white).
-   A fixed layer, because iOS ignores `background-attachment: fixed`.
-   Keep the version (v…) in the URL: browsers cache an address for 30 days, so
-   a replaced image only shows up under its new version. */
-body::before {
-  content: "";
+/* Page background (image set in App.jsx from the site content). A fixed layer,
+   because iOS ignores `background-attachment: fixed`. */
+.page-background {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url("https://res.cloudinary.com/br85x1f8/image/upload/f_auto,q_auto,w_1920,c_limit/v1798583321/koska-2-aesthetics-fw.png")
-    center / cover no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   pointer-events: none;
 }
 
