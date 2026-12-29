@@ -105,11 +105,17 @@
   max-height: 13rem;
   margin-top: 1.5rem;
   overflow-y: auto;
+  scrollbar-width: none; /* still scrolls, without a visible bar */
   font-size: 0.85rem;
   line-height: 1.6;
   color: #444;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Safari before 18.2 */
+.home-player-description::-webkit-scrollbar {
+  display: none;
 }
 
 @media (max-width: 768px) {
