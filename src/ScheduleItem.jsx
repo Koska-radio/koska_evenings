@@ -6,7 +6,7 @@ import React, { useState } from 'react';
  * Displays a single mix item with expandable description.
  * Click to toggle the description visibility.
  */
-const ScheduleItem = ({ time, title, artist, description, image, genres, links }) => {
+const ScheduleItem = ({ time, title, artist, description, image, genres, links, onAir }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const handleLinkClick = (e) => {
@@ -19,19 +19,19 @@ const ScheduleItem = ({ time, title, artist, description, image, genres, links }
       case 'instagram': return '◎';
       case 'spotify': return '●';
       case 'website': return '◈';
-      case 'rsvp': return '✓';
       default: return '→';
     }
   };
 
   return (
     <li 
-      className={`schedule-item ${isExpanded ? 'expanded' : ''}`}
+      className={`schedule-item ${isExpanded ? 'expanded' : ''} ${onAir ? 'on-air' : ''}`}
       onClick={() => setIsExpanded(!isExpanded)}
     >
       <div className="schedule-item-header">
         <strong>{time}</strong>
         <span className="schedule-item-title">{artist ? `${title} w/ ${artist}` : title}</span>
+        {onAir && <span className="on-air-label">ON AIR</span>}
       </div>
       
       <div className="schedule-item-content">

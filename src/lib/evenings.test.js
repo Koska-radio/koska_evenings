@@ -65,7 +65,10 @@ describe("endpoints", () => {
     const { signal } = new AbortController();
     await fetchStreamStatus(signal);
     expect(global.fetch.mock.calls).toEqual([
-      ["https://api.evenings.co/v1/streams/koska-radio/public", { signal }],
+      [
+        "https://api.evenings.co/v1/streams/koska-radio/public",
+        { signal, cache: "no-store" },
+      ],
     ]);
   });
 

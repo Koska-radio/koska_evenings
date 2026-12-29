@@ -380,7 +380,7 @@ Recommended normalized fields:
 
 Do not render `w/ undefined` for an empty host. Hide or omit the host suffix instead.
 
-The public schedule should expose `event.url` as an RSVP/event-page link with `target="_blank"` and `rel="noopener noreferrer"`.
+`event.url` is the RSVP/event page. The Koska schedule doesn't link to it (owner decision, 2026-12-30).
 
 ### 5.5 Privacy and public status
 
@@ -655,7 +655,7 @@ Use one shared now-playing provider for the SPA.
 - For live radio, stop/disconnect instead of pause.
 - On stop, clear/remove `src`, call `load()` if appropriate, and reset UI state.
 - Playback starts inside a user gesture.
-- On `ended` or `error` while playing, stop and reset the UI.
+- On `ended` or `error` while playing, wait a few seconds, check `online`, and reconnect; wait longer each time and give up after a few tries (Koska decision, 2026-12-30; the evenings example player just stops).
 - Do not repeatedly retry immediately if the stream is offline.
 - Preserve existing PlayButton behavior while migrating state.
 

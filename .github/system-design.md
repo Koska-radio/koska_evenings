@@ -81,7 +81,6 @@ flowchart LR
 - Only events whose `endAt` is in the future are shown, ordered by `startAt`. Every occurrence of a recurring show is its own row. Occurrences share `id`, so rows are keyed by `id + startAt + endAt`.
 - Extra evenings data shown per show:
   - the event `image` and a recurrence label ("Weekly") when present;
-  - an RSVP count ("N going") from `GET /events/:id`, loaded only when a row is expanded.
 - **Styling is unchanged.** The existing `ScheduleItem` component and `Gallery.css` styles are reused. Field mapping:
 
 | `ScheduleItem` prop | Source |
@@ -91,9 +90,8 @@ flowchart LR
 | `artist` | event `host` |
 | `description` | event `description` |
 | `genres` | Not available on events. Taken from the content store's artist entry if present, otherwise hidden |
-| `links` | Artist socials from the content store, plus the evenings event page (`url`) for RSVP |
+| `links` | The artist link from the matching track. No RSVP link (owner decision, 2026-12-30: these are scheduled shows, not events) |
 
-- Each show links to its evenings.fm event page, where listeners can RSVP and get an SMS reminder 15 minutes before airtime.
 - Empty state: "Nothing scheduled — tune in to Always On" with the player.
 - `scheduleData.js` is deleted once the new tab is live.
 
@@ -146,7 +144,7 @@ So a show "automatically gets posted to the archive" the moment its slot ends, w
 - `PlayButton` follows the evenings player rules:
   - set `src` only when `streamUrl` changes;
   - stop (disconnect) instead of pausing, so every play rejoins live;
-  - reset on error without an immediate retry.
+  - when the stream drops, retry after a few seconds, waiting longer each time, then give up (decision, 2026-12-30).
 - New: a live **"N listening"** badge from `listeners`.
 - The Schedule tab can highlight the event currently on air when `online` is true and now is between `startAt` and `endAt`.
 

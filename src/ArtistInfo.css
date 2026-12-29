@@ -6,10 +6,10 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 800px;
+  max-width: calc(800px + 4rem); /* 800px panel + padding */
   margin: 0 auto;
   padding: 2rem;
-  margin-top: calc(50vh - 200px); /* This will position it in the middle of the screen */
+  box-sizing: border-box;
 }
 
 .artist-info-content {
@@ -62,7 +62,7 @@
 /* Responsive Design */
 @media (max-width: 1024px) {
   .artist-info-container {
-    max-width: 700px;
+    max-width: calc(700px + 3rem);
     padding: 1.5rem;
   }
 
@@ -74,8 +74,7 @@
 @media (max-width: 768px) {
   .artist-info-container {
     padding: 1rem;
-    margin: 1rem auto;
-    margin-top: 1rem;
+    margin: 2rem auto 1rem; /* clears the navbar when it wraps to two rows */
   }
 
   .artist-info-content {
@@ -124,6 +123,7 @@
   }
 
   .social-link {
+    box-sizing: border-box;
     width: 100%;
     text-align: center;
   }

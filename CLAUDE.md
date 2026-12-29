@@ -1,7 +1,7 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-29** (Phase 1 merged into `NewPages`; Phase 2 on `EveningsClient`, Phase 4 on `phase-4-schedule`; Phase 3 postponed). The evenings.fm
+Last verified against the code on **2026-12-29** (Phases 0, 1, 2 and 4 are done and live). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
 
 ---
@@ -12,15 +12,16 @@ API reference lives in `.github/evenings_API_docs.md` (verified against the offi
 It's a Create React App SPA on **Netlify**, with one Netlify Function that proxies the
 authenticated evenings.fm Tracks API.
 
-**Where we are:** the production site is described in §3. We are about to start a phased rebuild
-toward the target architecture. These are the only project docs:
+**Where we are:** the production site is described in §3. We are partway through a phased rebuild
+toward the target architecture. **For what to do next, read "Where we are and what's next" at the top of the
+implementation plan.** These are the only project docs:
 
 | Document | Role | Status |
 |---|---|---|
 | `CLAUDE.md` (this file) | **Single guide** to the current code, rules, evenings essentials and known issues | Current |
 | `.github/evenings_API_docs.md` | **Canonical evenings.fm API reference** for this project (endpoints, fields, rate limits, player and schedule patterns) | Verified 2026-12-28 |
 | `.github/system-design.md` | **Target architecture.** What we're building and why | Agreed, pre-implementation (2026-11-14; API corrections 2026-12-28) |
-| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0–1 done 2026-12-28, Phases 2 and 4 done 2026-12-29, Phase 3 postponed (aligned with the API guide) |
+| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0, 1, 2 and 4 done and live. The order of the rest was revised 2026-12-29 |
 
 `.github/copilot-instructions.md` is only a pointer to this file; don't add guidance there.
 If these docs disagree, **stop and ask**. Don't pick one silently. For anything about the evenings
@@ -91,13 +92,14 @@ npm run format                   # prettier --write .
 ├── src/
 │   ├── index.js                   # createRoot + StrictMode
 │   ├── App.jsx                    # BrowserRouter, navbar, routes
-│   ├── Home.jsx                   # MainLayout + ArtistInfo + Footer
-│   ├── MainLayout.jsx             # 3 columns: ArtistImage | parallax video | Setlist
-│   ├── ArtistImage.jsx            # now-playing cover (polls stream every 15s)
-│   ├── Setlist.jsx                # now-playing description over video (polls every 15s)
-│   ├── KoskaRadioMarquee.jsx      # now-playing name in navbar (polls every 30s)
-│   ├── PlayButton.jsx             # <audio> with HARDCODED stream URL
-│   ├── ArtistInfo.jsx             # HARDCODED SYSTM collective copy + links
+│   ├── Home.jsx                   # ArtistInfo (player panel) + Footer
+│   ├── NowPlayingProvider.jsx    # the only stream poll (15s, paused while hidden), useNowPlaying()
+│   ├── PlayerProvider.jsx         # the only <audio>, above the routes, usePlayer()
+│   ├── KoskaRadioMarquee.jsx      # now-playing name in navbar
+│   ├── PlayButton.jsx             # play/stop button (header and Home), no audio of its own
+│   ├── HomePlayer.jsx             # Home panel: cover + evenings link, player, tracklist
+│   ├── ListenerBadge.jsx          # "N listening"
+│   ├── ArtistInfo.jsx             # HomePlayer + HARDCODED SYSTM collective copy + links
 │   ├── Footer.jsx                 # "About Us" copy + image
 │   ├── Schedule.jsx               # upcoming shows from evenings (styles: Gallery.css)
 │   ├── ScheduleItem.jsx           # one expandable schedule row
@@ -106,6 +108,7 @@ npm run format                   # prettier --write .
 │   ├── *.css                      # one global stylesheet per component (see §3.5)
 │   ├── lib/                       # shared logic, unit-tested
 │   │   ├── evenings.js            # evenings client (stream, events) + event/title/tag helpers
+│   │   ├── player.js              # audio connection + reconnect logic (no React)
 │   │   ├── schedule.js            # events + tracks -> Schedule rows
 │   │   └── time.js                # Brussels-time and duration formatting
 │   ├── images/                    # 3 images, ~1 MB, all in use
@@ -123,7 +126,8 @@ auto-publishes) and `main`. Other contributors push to GitHub too.
 turned out to be **12 commits behind GitHub**. The January 2026 Archive and logo changes had never been
 pulled, so Phase 1 had to merge them in to clear PR conflicts.
 
-Phase 2 lives on branch **`EveningsClient`** (off `origin/NewPages`), Phase 4 on **`phase-4-schedule`** (off `EveningsClient`). Both local only as of 2026-12-29.
+Phases 2 and 4 (`EveningsClient`, `phase-4-schedule`) were merged into `NewPages` through PR #6 on 2026-12-29 and are live.
+Netlify builds previews for pull requests only, not for pushed branches.
 
 Phase 1 (`phase-1-housekeeping`) was merged into `NewPages` through PR #5. It committed:
 - the 2026-11-15 cleanup;
@@ -146,9 +150,9 @@ They're recoverable from `git stash` (`D0 (2026-12-28): …`). Don't re-apply th
 
 ```
 Browser ──(no auth)──────────────► api.evenings.co/v1/streams/koska-radio/public/
-   │   ArtistImage (15s) · Setlist (15s) · KoskaRadioMarquee (30s): 3 independent polls
+   │   NowPlayingProvider: one poll every 15s, none while the tab is hidden
    │
-   ├──(<audio>)──────────────────► media.evenings.co/s/wLkwgp3q7   (hardcoded in PlayButton)
+   ├──(<audio>)──────────────────► the stream's `streamUrl`   (PlayerProvider, only while listening)
    │
    └──► /.netlify/functions/getTracks ──(Bearer key)──► api.evenings.co/v1/tracks/
           (first page only = max 100 tracks, no caching)
@@ -158,7 +162,7 @@ Browser ──(no auth)──────────────► api.evening
 
 | Route | Component | Data |
 |---|---|---|
-| `/` | `Home` → `MainLayout` (ArtistImage, video, Setlist), `ArtistInfo`, `Footer` | Streams API (×2 polls), hardcoded SYSTM copy |
+| `/` | `Home` → `ArtistInfo` (with `HomePlayer`), `Footer` | `useNowPlaying()`, hardcoded SYSTM copy |
 | `/Schedule` | `Schedule` → `ScheduleItem` list | Events API, plus `getTracks` for genres and artist links |
 | `/Gallery` | Redirects to `/Schedule` (client-side, and 301 in `netlify.toml`) | |
 | `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
@@ -172,12 +176,13 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 
 | Component | Behaviour | Notes / quirks |
 |---|---|---|
-| `PlayButton` | Toggles a single `<audio>`; on play calls `load()` then `play()` (reconnects to live) | Stream URL hardcoded. No offline handling: the stream URL 404s when off air. Spinner can hang if play fails. Pause ≠ stop (see §5, Player) |
-| `ArtistImage` | Shows `image` when online, `schedule_background.png` when `online === false`; links to `evenings.fm/koska-radio` | Shows raw error string on failure |
-| `Setlist` | Scrolling `description` over `/videos/waterfall.mp4` | Shows "No setlist data available" when description is empty |
-| `KoskaRadioMarquee` | `name` repeated 3× in a CSS marquee | Renders a "Loading…" div in the navbar |
-| `Schedule` | Shows that haven't ended, grouped by Brussels day. Matches each event to its track (`findTrack`: same image, else same title) for genres and the artist link | Fetches the raw `getTracks` list because upcoming shows' tracks are unpublished. A track failure only hides genres and artist links. Live shows have no track |
-| `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; click to expand | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website/rsvp, default `→` |
+| `PlayerProvider` + `lib/player.js` | One `<audio>` for the whole site. Sets `src` on play, disconnects fully on stop. On a drop: retries after 3, 6, 12 and 24 s, checking the stream status itself, then stops | A connection silent for 15 s counts as a drop. Retries reset only after 30 s of stable playback. A pause from media keys means stop |
+| `NowPlayingProvider` | Polls the stream; `{online, name, host, description, image, streamUrl, listeners, loading, error, refresh}` | Text is emptied while off air (the API's is stale). Name and host are split per D9. A failed poll keeps the last values |
+| `PlayButton` | ▶ / ■ / spinner; used in the header and in `HomePlayer`, always in the same state | Disabled while off air or before the first status arrives. No hardcoded URL fallback |
+| `HomePlayer` | One panel: cover linking to `evenings.fm/koska-radio` ("Listen on Evenings ↗"), large button, show, host, listener count, scrollable `description`. "Off air" / "Reconnecting…" otherwise | Rendered inside `ArtistInfo`, at the top of Home. Cover falls back to `schedule_background.png` when off air |
+| `KoskaRadioMarquee` | `name w/ host` repeated 3× in a CSS marquee, or "Koska Radio is off air" | Renders a "Loading…" div in the navbar |
+| `Schedule` | Shows that haven't ended, grouped by Brussels day. Matches each event to its track (`findTrack`: same image, else same title) for genres and the artist link | Fetches the raw `getTracks` list because upcoming shows' tracks are unpublished. A track failure only hides genres and artist links. Live shows have no track. Marks the running show "ON AIR" while the station is online |
+| `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; click to expand | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website, default `→` |
 | `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to `weblink`) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
 | `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink` is always `https://evenings.fm/koska-radio/tracks/<id>` (D10; `url` is often an Instagram). Keeps `published !== false` | Function returns whitelisted fields only |
 | `ArtistInfo` | Hardcoded SYSTM showcase text + 3 links | Replaced by content store in Phase 7 |
@@ -211,13 +216,13 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 
 | Asset | Used by | Size |
 |---|---|---|
-| `public/videos/DoomscrollShort.mp4` | `MainLayout` hero (parallax) | 24.9 MB |
-| `public/videos/waterfall.mp4` | `Setlist` background | 6.2 MB |
+| `public/videos/DoomscrollShort.mp4` | **Unused** since 2026-12-30 (was the Home hero); kept for the SYSTM archive page | 24.9 MB |
+| `public/videos/waterfall.mp4` | **Unused** since 2026-12-30 (was the `Setlist` background); kept for the SYSTM archive page | 6.2 MB |
 | `src/images/koska.webp` | navbar logo | 247 KB |
-| `src/images/schedule_background.png` | `ArtistImage` offline fallback | 455 KB |
+| `src/images/schedule_background.png` | `HomePlayer` offline cover | 455 KB |
 | `src/images/koska copy.jpg` | `Footer` | 254 KB |
 
-Every media file in `src/` and `public/` is in use. The unused ones were removed in the 2026-11-15 cleanup (committed in Phase 1).
+The images are all in use. The two videos come back in the Archive, from Cloudinary; then delete `public/videos/`.
 
 ---
 
@@ -277,7 +282,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
   - Use the API's `streamUrl`, never a hardcoded one.
   - Set `<audio>.src` **only when `streamUrl` changes**; polling must never touch the audio element.
   - **Stop, don't pause:** `pause(); removeAttribute('src'); load()`.
-  - On `ended` or `error`, reset the UI and don't retry immediately.
+  - On `ended` or `error` while listening, retry after a short wait, then give up after a few tries (agreed 2026-12-30).
   - Disable playback when offline. Start playback inside a user gesture.
 - **SMS embed (Phase 9):** prefer the **iframe** `https://evenings.fm/embed/koska-radio/sms`, which has a fixed ~190 px height and avoids script re-init in an SPA. **Light theme** (decision D6, decided).
   The script variant is `<div data-evenings-sms="koska-radio">` + `https://evenings.fm/embed/sms.js`.
@@ -300,30 +305,30 @@ any evenings integration. This section is a short summary plus Koska-specific no
 - **Functions:** `getTracks` (paginated, CDN-cached), `getPastEvents` (45-day windows back to the first show, cached), `getContent`.
 - **Routes:** `/` (hero, now playing, setlist, SMS signup) · `/Schedule` (upcoming events) · `/Gallery` → 301 to `/Schedule` · `/Archive` (showcases, hosts, all mixes) · `/Archive/:showcase`.
 - **Hard requirement:** the Archive shows **only shows that have aired** (`endAt < now`, enforced by an `isAired` guard inside the data layer). Tracks only *enrich* aired events; unmatched published tracks stay in "All mixes".
-- **Now playing:** one `NowPlayingProvider` polls every 15 s, pauses while the tab is hidden, and feeds ArtistImage, Setlist, Marquee, PlayButton and a new "N listening" badge.
+- **Now playing:** one `NowPlayingProvider` polls every 15 s, pauses while the tab is hidden, and feeds HomePlayer (cover, tracklist, listener count), Marquee and PlayButton.
 
 ### Phase map (`.github/koska-implementation-plan.md`)
 
 | Phase | Title | Depends on |
 |---|---|---|
 | 0 | Verify evenings API against real data (**read-only, no repo changes**). **Done 2026-12-28**, see §8.3 | — |
-| 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback). **Done 2026-12-28** on `phase-1-housekeeping` | — |
-| 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests). **Done 2026-12-29** on `EveningsClient` | 1 |
-| 3 | **Postponed until Phase 7** (genres and artist links come from tracks). Content store + `getContent` + schema + validator | 1 |
-| 4 | Schedule tab replaces Gallery. **Done 2026-12-29** on `phase-4-schedule` | 0, 2, 3 |
-| 5 | `getTracks` pagination + `getPastEvents` | 0, 1 |
+| 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback). **Done 2026-12-28** | — |
+| 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests). **Done 2026-12-29** | 1 |
+| 3 | **Step 2, with Phase 10.** Content store + `getContent` + schema + validator | 1 |
+| 4 | Schedule tab replaces Gallery. **Done 2026-12-29** | 0, 2, 3 |
+| 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks` pagination + `getPastEvents` | 0, 1 |
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
-| 8 | `NowPlayingProvider`, dynamic `streamUrl`, listener badge | 2 (4 for highlight) |
-| 9 | SMS signup slot on Home | 1 |
-| 10 | Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
+| 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done 2026-12-30, on `PlayerRefactor`, not merged** | 2 (4 for highlight) |
+| 9 | **Step 3.** SMS signup slot on Home | 1 |
+| 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 
 Owner decisions D0–D10 are listed at the top of the plan. D0, D6 and D8–D10 were decided on 2026-12-28. All of them:
 - D0: keep the cleanup, drop the Archive edits (decided);
-- D1: content store backend;
+- D1: content store backend (open: Cloudinary raw file preferred, test first);
 - D2: branching;
 - D3: YouTube on `/Schedule` (decided 2026-12-29: removed, it belonged to the SYSTM showcase);
-- D4: env var rename;
+- D4: env var rename (done);
 - D5: arch §9 answers;
 - D6: SMS embed, iframe and light theme (decided);
 - D7: the published-track rule.
@@ -336,9 +341,9 @@ Check that the relevant ones are settled before starting a phase that depends on
 
 | Name | Where | Purpose | Notes |
 |---|---|---|---|
-| `REACT_APP_API_KEY` | Netlify (Functions scope), `.env` | evenings API key | **Deprecated name** (D4). Never reference it from `src/` |
+| `REACT_APP_API_KEY` | Nowhere (delete it if it's still in Netlify) | old evenings API key | **Dead key, deprecated name** (D4). `getTracks` still has it as a fallback, to be removed in Phase 5 |
 | `REACT_APP_API_URL` | Netlify, `.env` | API base URL | Optional, defaults to `https://api.evenings.co/v1` |
-| `EVENINGS_API_KEY` | Netlify (Functions scope, secret) | replacement key var | Phase 1. Functions read `EVENINGS_API_KEY ?? REACT_APP_API_KEY` |
+| `EVENINGS_API_KEY` | Netlify (Functions scope, secret), `.env` | evenings API key | In use since 2026-12-29. Changing it in Netlify needs a redeploy. Functions read `EVENINGS_API_KEY ?? REACT_APP_API_KEY` |
 | `EVENINGS_API_URL` | Netlify | replacement base URL var | Phase 1 |
 | `FIRST_SHOW_DATE` | Netlify | lower bound for `getPastEvents` | Phase 5. **`2026-12-28`** (first public event, Phase 0) |
 | `REACT_APP_CLOUDINARY_CLOUD_NAME` | Netlify (Builds) | Cloudinary delivery URLs | Phase 10. Public, not a secret |
@@ -352,11 +357,10 @@ commit `.env` contents. To check whether a value leaked, compare counts (`grep -
 
 ### 8.1 Security
 
-- ⚠️ **The current API key value appears in git history.** It was inlined into committed CRA bundles
-  `build/static/js/main.*.js` in commits `2bc9fc8` and `e64e0f0` (Aug 2025), before the serverless
-  proxy existed. Those bundles were also likely served publicly. The current `build/`, `src/` and
-  `public/` are clean. **[HUMAN]** Regenerate the key in evenings (Account → API Key) and update Netlify.
-  Rewriting history is a separate, explicit decision.
+- **An old API key is in git history, and the repo is public.** It was inlined into committed CRA bundles
+  (`build/static/js/main.*.js`) in commits `2bc9fc8` and `e64e0f0` (Aug 2025). **Resolved 2026-12-29:** the key was
+  regenerated, and evenings rejects the old one (401). Rewriting history is optional; if it's ever done, do it
+  once the media has moved to Cloudinary, so the old videos go too.
 - `getTracks` sends `Access-Control-Allow-Origin: *`. It's harmless (read-only, same-origin caller) but unnecessary.
 
 ### 8.2 Plan vs code
@@ -411,11 +415,9 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 
 ### 8.4 Existing bugs and tech debt (don't fix outside the relevant phase)
 
-- Three duplicate stream polls; PlayButton has no offline state and can show an endless spinner (Phase 8).
 - Archive cards show no duration (Phase 7 adds a formatted one).
-- Raw `err.message` shown to users in ArtistImage, Setlist and Marquee.
 - "Space Mono" is never loaded (no `@font-face` or Google Fonts link).
-- Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error` with white text, which also applies to ArtistImage's loading/error states on the white page.
+- Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error` with white text.
 - Node version not pinned for Netlify builds.
 
 ---

@@ -51,15 +51,12 @@ test("shows a friendly message, not the raw error, when events fail", async () =
   expect(screen.queryByText(/raw reason/)).not.toBeInTheDocument();
 });
 
-test("still shows shows and RSVP links when tracks fail", async () => {
+test("still shows shows, without event page links, when tracks fail", async () => {
   mockFetch({
     events: () => reply([upcoming()]),
     tracks: () => Promise.reject(new Error("down")),
   });
   render(<Schedule />);
   expect(await screen.findByText("Show w/ Guest")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /rsvp/ })).toHaveAttribute(
-    "href",
-    "https://evenings.fm/e/a",
-  );
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
 });

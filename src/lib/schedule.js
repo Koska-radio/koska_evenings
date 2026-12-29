@@ -4,6 +4,7 @@
 import {
   eventKey,
   normalizeEvent,
+  parseLink,
   parseTags,
   splitTitle,
   stripAudioExt,
@@ -25,35 +26,30 @@ export const findTrack = (event, tracks) =>
 
 /** { instagram: url }, or {} when the track links nowhere or back to evenings. */
 export function artistLink(url) {
-  if (!url) return {};
-  try {
-    const { href, hostname } = new URL(
-      /^https?:\/\//i.test(url) ? url : `https://${url}`,
-    );
-    if (/(^|\.)evenings\.(fm|co)$/.test(hostname)) return {};
-    const platform = ["instagram", "soundcloud", "spotify"].find((name) =>
-      hostname.includes(name),
-    );
-    return { [platform ?? "website"]: href };
-  } catch {
-    return {};
-  }
+  const link = parseLink(url);
+  if (!link || /(^|\.)evenings\.(fm|co)$/.test(link.hostname)) return {};
+  const platform = ["instagram", "soundcloud", "spotify"].find((name) =>
+    link.hostname.includes(name),
+  );
+  return { [platform ?? "website"]: link.href };
 }
 
-function toItem(event, tracks) {
+function toItem(event, tracks, now) {
   const track = findTrack(event, tracks);
-  const { title, host, description, image, startAt, endAt, url } =
+  const { title, host, description, image, startAt, endAt } =
     normalizeEvent(event);
   const { show, host: artist } = splitTitle(stripAudioExt(title), host);
   return {
     key: eventKey(event),
     time: formatTimeRange(startAt, endAt),
+    // Ended shows are already gone. `status` lags, so go by the clock.
+    isRunning: new Date(startAt) <= now,
     title: show,
     artist,
     description,
     image,
     genres: parseTags(track?.tags).join(", "),
-    links: { ...artistLink(track?.url), ...(url && { rsvp: url }) },
+    links: artistLink(track?.url),
   };
 }
 
@@ -69,7 +65,7 @@ export function buildSchedule(events, tracks, now = new Date()) {
     if (days[days.length - 1]?.day !== day) {
       days.push({ day, header: formatDayHeader(event.startAt), items: [] });
     }
-    days[days.length - 1].items.push(toItem(event, tracks));
+    days[days.length - 1].items.push(toItem(event, tracks, now));
   }
   return days;
 }
