@@ -65,41 +65,6 @@
   object-fit: contain;
 }
 
-.footer-logos {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.footer-logo {
-  width: 2.5rem;
-  height: 2.5rem;
-  object-fit: contain;
-  opacity: 0.8;
-  transition: opacity 0.2s ease;
-}
-
-.footer-logo:hover {
-  opacity: 1;
-}
-
-.credits {
-  font-size: 0.8rem;
-  color: #666;
-  text-align: right;
-}
-
-.footer-right a {
-  color: #444;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.footer-right a:hover {
-  color: #000;
-  text-decoration: underline;
-}
-
 /* Mobile Responsiveness */
 @media (max-width: 768px) {
   .footer-container {

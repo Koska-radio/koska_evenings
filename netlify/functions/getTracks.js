@@ -18,9 +18,14 @@ exports.handler = async function(event, context) {
   }
 
   try {
-    // Access environment variables at runtime (server-side only)
-    const apiKey = process.env.REACT_APP_API_KEY;
-    const apiUrl = process.env.REACT_APP_API_URL || 'https://api.evenings.co/v1';
+    // Access environment variables at runtime (server-side only).
+    // EVENINGS_API_KEY / EVENINGS_API_URL are the current names. The REACT_APP_*
+    // names are deprecated (decision D4): CRA inlines any REACT_APP_* var that
+    // src/ references into the public bundle. They remain as a fallback until
+    // the new vars are set in Netlify; remove the fallback after Phase 5 ships.
+    const apiKey = process.env.EVENINGS_API_KEY ?? process.env.REACT_APP_API_KEY;
+    const apiUrl =
+      process.env.EVENINGS_API_URL ?? process.env.REACT_APP_API_URL ?? 'https://api.evenings.co/v1';
 
     if (!apiKey) {
       return {

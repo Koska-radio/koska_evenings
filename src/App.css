@@ -5,7 +5,7 @@
 
 /* Z-index hierarchy:
  * 1000: .navbar - Top navigation bar
- * 10: .koska-logo, .systm-logo - Logo elements
+ * 10: .koska-logo - Navbar logo
  * 1: .main-container - Main content wrapper
  * -1: .background-logo-container - Background elements
  */
@@ -99,6 +99,15 @@
   opacity: 0.8;
 }
 
+/* Plain navbar logo image used by App.jsx (restored from the live NewPages
+   version; the 2026-11-15 cleanup had removed it as dead CSS). */
+.koska-logo {
+  width: auto;
+  height: 2rem;
+  margin: 0;
+  z-index: 10;
+}
+
 .nav-links {
   display: flex;
   gap: 1.5rem;
@@ -179,34 +188,6 @@
   height: 20px;
   animation: spin 1s linear infinite;
   margin: auto;
-}
-
-/* ==========================================
-   MARQUEE CONTAINER
-   ========================================== */
-
-.marquee-container {
-  flex: 1;
-  overflow: hidden;
-}
-
-/* ==========================================
-   LOGOS
-   ========================================== */
-
-.koska-logo {
-  width: auto;
-  height: 2rem;
-  margin: 0;
-  z-index: 10;
-}
-
-.systm-logo {
-  width: auto;
-  height: 2rem;
-  margin: 0;
-  z-index: 10;
-  filter: invert(1);
 }
 
 /* ==========================================
