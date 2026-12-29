@@ -7,36 +7,12 @@
  * 1000: .navbar - Top navigation bar
  * 10: .koska-logo - Navbar logo
  * 1: .main-container - Main content wrapper
- * -1: .background-logo-container - Background elements
  */
 
 .app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-}
-
-/* ==========================================
-   BACKGROUND LOGO
-   ========================================== */
-
-.background-logo-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 65%;
-  height: 100vh;
-  z-index: -1;
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-}
-
-.background-logo-image {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  opacity: 1;
 }
 
 /* ==========================================
@@ -238,10 +214,6 @@
     padding: 1rem;
     margin-top: 4rem;
   }
-
-  .background-logo-container {
-    width: 80%;
-  }
 }
 
 @media (max-width: 480px) {
@@ -272,9 +244,5 @@
 
   .main-content {
     padding: 0.5rem;
-  }
-
-  .background-logo-container {
-    width: 90%;
   }
 }

@@ -1,7 +1,7 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-29** (Phase 1 complete on branch `phase-1-housekeeping`, including the merge of GitHub's `NewPages`). The evenings.fm
+Last verified against the code on **2026-12-29** (Phase 1 merged into `NewPages`; Phase 2 on `EveningsClient`, Phase 4 on `phase-4-schedule`; Phase 3 postponed). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
 
 ---
@@ -20,7 +20,7 @@ toward the target architecture. These are the only project docs:
 | `CLAUDE.md` (this file) | **Single guide** to the current code, rules, evenings essentials and known issues | Current |
 | `.github/evenings_API_docs.md` | **Canonical evenings.fm API reference** for this project (endpoints, fields, rate limits, player and schedule patterns) | Verified 2026-12-28 |
 | `.github/system-design.md` | **Target architecture.** What we're building and why | Agreed, pre-implementation (2026-11-14; API corrections 2026-12-28) |
-| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0–1 done 2026-12-28 (aligned with the API guide) |
+| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0–1 done 2026-12-28, Phases 2 and 4 done 2026-12-29, Phase 3 postponed (aligned with the API guide) |
 
 `.github/copilot-instructions.md` is only a pointer to this file; don't add guidance there.
 If these docs disagree, **stop and ask**. Don't pick one silently. For anything about the evenings
@@ -98,15 +98,17 @@ npm run format                   # prettier --write .
 │   ├── KoskaRadioMarquee.jsx      # now-playing name in navbar (polls every 30s)
 │   ├── PlayButton.jsx             # <audio> with HARDCODED stream URL
 │   ├── ArtistInfo.jsx             # HARDCODED SYSTM collective copy + links
-│   ├── BackgroundLogo.jsx         # fixed SYSTM logo behind everything
 │   ├── Footer.jsx                 # "About Us" copy + image
-│   ├── Gallery.jsx                # YouTube embed + schedule list
+│   ├── Schedule.jsx               # upcoming shows from evenings (styles: Gallery.css)
 │   ├── ScheduleItem.jsx           # one expandable schedule row
-│   ├── scheduleData.js            # HARDCODED schedule (10 SYSTM-showcase mixes)
 │   ├── Archive.jsx                # "All mixes" grid
 │   ├── getAllTracks.jsx           # calls /.netlify/functions/getTracks, maps fields
 │   ├── *.css                      # one global stylesheet per component (see §3.5)
-│   ├── images/                    # 4 images, ~1 MB, all in use
+│   ├── lib/                       # shared logic, unit-tested
+│   │   ├── evenings.js            # evenings client (stream, events) + event/title/tag helpers
+│   │   ├── schedule.js            # events + tracks -> Schedule rows
+│   │   └── time.js                # Brussels-time and duration formatting
+│   ├── images/                    # 3 images, ~1 MB, all in use
 │   ├── App.test.js                # App smoke test (fetch + axios mocked)
 │   └── setupTests.js              # jest-dom + TextEncoder polyfill
 ├── build/                         # local build output, gitignored
@@ -121,15 +123,16 @@ auto-publishes) and `main`. Other contributors push to GitHub too.
 turned out to be **12 commits behind GitHub**. The January 2026 Archive and logo changes had never been
 pulled, so Phase 1 had to merge them in to clear PR conflicts.
 
-Phase 1 lives on branch **`phase-1-housekeeping`** (PR into `NewPages`, not yet merged as of 2026-12-29).
-It commits:
+Phase 2 lives on branch **`EveningsClient`** (off `origin/NewPages`), Phase 4 on **`phase-4-schedule`** (off `EveningsClient`). Both local only as of 2026-12-29.
+
+Phase 1 (`phase-1-housekeeping`) was merged into `NewPages` through PR #5. It committed:
 - the 2026-11-15 cleanup;
 - the docs;
 - untracking of `build/` and `.DS_Store`;
 - the test baseline;
 - the `EVENINGS_API_*` fallback.
 
-It also merges `origin/NewPages` and deletes the unused `Spline.jsx` and `ScheduleWidget.jsx`.
+It also merged `origin/NewPages` and deleted the unused `Spline.jsx` and `ScheduleWidget.jsx`.
 
 Decision D0 dropped the old uncommitted Archive edits (card-wide link, `published === true`, debug logs).
 They're recoverable from `git stash` (`D0 (2026-12-28): …`). Don't re-apply them unless asked.
@@ -156,12 +159,13 @@ Browser ──(no auth)──────────────► api.evening
 | Route | Component | Data |
 |---|---|---|
 | `/` | `Home` → `MainLayout` (ArtistImage, video, Setlist), `ArtistInfo`, `Footer` | Streams API (×2 polls), hardcoded SYSTM copy |
-| `/Gallery` | `Gallery` → YouTube iframe + `ScheduleItem` list | `scheduleData.js` (hardcoded) |
+| `/Schedule` | `Schedule` → `ScheduleItem` list | Events API, plus `getTracks` for genres and artist links |
+| `/Gallery` | Redirects to `/Schedule` (client-side, and 301 in `netlify.toml`) | |
 | `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
 
-The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`, not a link), NavLinks Home/Gallery/Archive, `PlayButton`,
-`KoskaRadioMarquee`. `BackgroundLogo` (SYSTM logo) sits fixed behind all pages. Route paths are
-**case-sensitive and capitalised** (`/Gallery`, `/Archive`). `netlify.toml` has an SPA catch-all
+The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`, not a link), NavLinks Home/Schedule/Archive, `PlayButton`,
+`KoskaRadioMarquee`. There is no page background: the SYSTM logo was removed on 2026-12-29, and a new one will come from Cloudinary. Route paths are
+**case-sensitive and capitalised** (`/Schedule`, `/Archive`). `netlify.toml` has an SPA catch-all
 (`/* → /index.html 200`), so hard reloads of client routes work.
 
 ### 3.3 Components
@@ -172,9 +176,10 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 | `ArtistImage` | Shows `image` when online, `schedule_background.png` when `online === false`; links to `evenings.fm/koska-radio` | Shows raw error string on failure |
 | `Setlist` | Scrolling `description` over `/videos/waterfall.mp4` | Shows "No setlist data available" when description is empty |
 | `KoskaRadioMarquee` | `name` repeated 3× in a CSS marquee | Renders a "Loading…" div in the navbar |
-| `ScheduleItem` | Props `time, title, artist, description, genres, links{type:url}`; click to expand | Renders `{title} w/ {artist}` (breaks if `artist` is empty). Link icons: soundcloud/instagram/spotify/website, default `→` |
+| `Schedule` | Shows that haven't ended, grouped by Brussels day. Matches each event to its track (`findTrack`: same image, else same title) for genres and the artist link | Fetches the raw `getTracks` list because upcoming shows' tracks are unpublished. A track failure only hides genres and artist links. Live shows have no track |
+| `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; click to expand | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website/rsvp, default `→` |
 | `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to `weblink`) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
-| `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink = url \|\| https://evenings.fm/koska-radio/tracks/<id>` (an empty-string `url` falls back too). Keeps `published !== false` | Function returns raw tracks, including file URLs (Phase 5 whitelists fields) |
+| `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink` is always `https://evenings.fm/koska-radio/tracks/<id>` (D10; `url` is often an Instagram). Keeps `published !== false` | Function returns whitelisted fields only |
 | `ArtistInfo` | Hardcoded SYSTM showcase text + 3 links | Replaced by content store in Phase 7 |
 | `Footer` | Static "About Us" copy + `koska copy.jpg` | |
 
@@ -185,7 +190,7 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
   `/static/*`, `/videos/*`, `/*.js`, `/*.css`, `/*.woff2`; `index.html` no-cache. SPA catch-all redirect.
 - **`netlify/functions/getTracks.js`** is Lambda-style (`exports.handler`), uses `axios`.
   It reads `EVENINGS_API_KEY ?? REACT_APP_API_KEY` and `EVENINGS_API_URL ?? REACT_APP_API_URL` (default `https://api.evenings.co/v1`; the `REACT_APP_*` names are a deprecated fallback, D4)
-  and calls `GET ${apiUrl}/tracks/` once. It returns the raw JSON array with `Access-Control-Allow-Origin: *`,
+  and calls `GET ${apiUrl}/tracks/` once. It returns a flat array with **only the `PUBLIC_FIELDS`** (no audio file URLs; since 2026-12-29 on `EveningsClient`), with `Access-Control-Allow-Origin: *`,
   passes the upstream status through on error, and sets **no cache headers**.
 - Env vars must have the **Functions** scope in the Netlify UI. Vars in `netlify.toml` are not visible to functions.
 - Open question (arch §9 Q5): legacy vs credit-based Netlify free plan. On the credit plan, every production deploy costs credits and overage **pauses the site**.
@@ -200,7 +205,7 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
   `'Courier New'` for schedule details), translucent white panels with `backdrop-filter: blur`,
   platform hover colours (SoundCloud `#ff5500`, Instagram `#e4405f`, Spotify `#1db954`).
 - Breakpoints used everywhere: `1024px`, `768px`, `480px`. Check new UI at 375 px.
-- `App.css` documents the z-index stack: navbar 1000, logos 10, main 1, background -1.
+- `App.css` documents the z-index stack: navbar 1000, logos 10, main 1.
 
 ### 3.6 Media
 
@@ -209,7 +214,6 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 | `public/videos/DoomscrollShort.mp4` | `MainLayout` hero (parallax) | 24.9 MB |
 | `public/videos/waterfall.mp4` | `Setlist` background | 6.2 MB |
 | `src/images/koska.webp` | navbar logo | 247 KB |
-| `src/images/SYSTM-logo-logo.png` | `BackgroundLogo` | 35 KB |
 | `src/images/schedule_background.png` | `ArtistImage` offline fallback | 455 KB |
 | `src/images/koska copy.jpg` | `Footer` | 254 KB |
 
@@ -247,14 +251,14 @@ any evenings integration. This section is a short summary plus Koska-specific no
 
 - **Base:** `https://api.evenings.co/v1` (`.co` for API and media, `.fm` for web pages). The documented paths have **no trailing slash**. Current code uses `/public/` and `/tracks/`, which still work; new code uses the documented form.
 - **Auth:** Streams and Events are public. **Tracks need the API key, server-side only.** The key can also write and delete tracks, so site code never calls write endpoints. Publish and unpublish need a session token, so never.
-- **Errors:** JSON `{title, error}`. Read **`error`** only. On `429`, honour `Retry-After`. A function returns `502` + JSON on any other upstream failure.
+- **Errors:** JSON `{title, error}`. Read **`error`** only. On `429`, honour `Retry-After`. **Browsers can't read that header** (it isn't in the API's `Access-Control-Expose-Headers`, checked 2026-12-29), so there just wait for the next poll or reload. A function returns `502` + JSON on any other upstream failure.
 - **Rate limits:** 100 req/min per IP. **50/min** for the events list, get event and stream status.
   Browser calls use each visitor's IP; **all functions share one Netlify IP**. Functions must therefore cache (CDN headers) and page sequentially: **≥ 1.3 s between events calls**, ≥ 0.7 s between tracks calls.
 - **Stream** (`/streams/koska-radio/public`):
   - Poll no faster than 10 s; we use 15 s.
   - Text fields are stale when offline, so **gate on `online`**.
   - `listeners` is public, so no key is needed.
-  - `url` is the listener link: the current track during Always On, otherwise the show.
+  - `url` is the listener link: the current track's link during Always On, otherwise the link in the station's live broadcast details (**not** the show's page).
 - **Events** (`/stations/koska-radio/events`):
   - Send **full ISO UTC timestamps**. A date-only value means a UTC day, not a Brussels day.
   - A window spans **≤ 45 days**, with no pagination.
@@ -304,9 +308,9 @@ any evenings integration. This section is a short summary plus Koska-specific no
 |---|---|---|
 | 0 | Verify evenings API against real data (**read-only, no repo changes**). **Done 2026-12-28**, see §8.3 | — |
 | 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback). **Done 2026-12-28** on `phase-1-housekeeping` | — |
-| 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests) | 1 |
-| 3 | Content store + `getContent` + schema + validator | 1 |
-| 4 | Schedule tab replaces Gallery | 0, 2, 3 |
+| 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests). **Done 2026-12-29** on `EveningsClient` | 1 |
+| 3 | **Postponed until Phase 7** (genres and artist links come from tracks). Content store + `getContent` + schema + validator | 1 |
+| 4 | Schedule tab replaces Gallery. **Done 2026-12-29** on `phase-4-schedule` | 0, 2, 3 |
 | 5 | `getTracks` pagination + `getPastEvents` | 0, 1 |
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
@@ -318,7 +322,7 @@ Owner decisions D0–D10 are listed at the top of the plan. D0, D6 and D8–D10 
 - D0: keep the cleanup, drop the Archive edits (decided);
 - D1: content store backend;
 - D2: branching;
-- D3: YouTube on `/Schedule`;
+- D3: YouTube on `/Schedule` (decided 2026-12-29: removed, it belonged to the SYSTM showcase);
 - D4: env var rename;
 - D5: arch §9 answers;
 - D6: SMS embed, iframe and light theme (decided);
@@ -408,7 +412,6 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 ### 8.4 Existing bugs and tech debt (don't fix outside the relevant phase)
 
 - Three duplicate stream polls; PlayButton has no offline state and can show an endless spinner (Phase 8).
-- `ScheduleItem` renders "w/ undefined" for an empty artist (Phase 4).
 - Archive cards show no duration (Phase 7 adds a formatted one).
 - Raw `err.message` shown to users in ArtistImage, Setlist and Marquee.
 - "Space Mono" is never loaded (no `@font-face` or Google Fonts link).
@@ -455,3 +458,4 @@ Everything here is recoverable from git history if ever needed.
 - **Docs:** `SERVERLESS_IMPLEMENTATION.md` (Dec 2025 change log for the `getTracks` proxy, superseded by §3.4/§7) and the long-form `.github/copilot-instructions.md` (superseded by this file; now a pointer).
   Treat old claims from them as unreliable: the marquee polls every 30 s, not 3 s; there's no `.env.example`; videos never need copying into `build/`.
 - **`src/Spline.jsx` and `src/ScheduleWidget.jsx`:** came back with the Jan 2026 `MainCopy` merge, unused, and deleted in Phase 1. `ScheduleWidget` embedded the schedule from the station's pre-evenings self-hosted radio (`radio.koskaradio.net`).
+- **`src/BackgroundLogo.jsx` and `src/images/SYSTM-logo-logo.png`:** the previous showcase's background on every page, removed on 2026-12-29.

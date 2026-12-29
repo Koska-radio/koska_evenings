@@ -1,10 +1,9 @@
 import React from "react";
 import "./App.css";
-import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom';
 import PlayButton from "./PlayButton";
 import Home from "./Home";
-import BackgroundLogo from "./BackgroundLogo";
-import Gallery from "./Gallery"
+import Schedule from "./Schedule"
 import Archive from "./Archive"
 import catface from "./images/koska.webp";
 import KoskaRadioMarquee from "./KoskaRadioMarquee";
@@ -13,15 +12,14 @@ function App() {
   return (
     <BrowserRouter>
       <div className="app">
-        <BackgroundLogo />
         <header className="navbar">
           <img src={catface} alt="Koska Logo" className="koska-logo" />
           <nav className="nav-links">
             <NavLink to="/" className={({ isActive }) => isActive ? 'active' : ''}>
               Home
             </NavLink>
-            <NavLink to="/Gallery" className={({ isActive }) => isActive ? 'active' : ''}>
-              Gallery
+            <NavLink to="/Schedule" className={({ isActive }) => isActive ? 'active' : ''}>
+              Schedule
             </NavLink>
             <NavLink to="/Archive" className={({ isActive }) => isActive ? 'active' : ''}>
               Archive
@@ -34,7 +32,8 @@ function App() {
         <main className="main-content">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/Gallery" element={<Gallery />} />
+            <Route path="/Schedule" element={<Schedule />} />
+            <Route path="/Gallery" element={<Navigate to="/Schedule" replace />} />
             <Route path="/Archive" element={<Archive />} />
           </Routes>
         </main>

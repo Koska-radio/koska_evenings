@@ -36,7 +36,7 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | D0 | **Decided 2026-12-28.** What to do with the uncommitted work on `NewPages`? | **Keep the 2026-11-15 cleanup and drop the Archive edits.** The cleanup covers deps, scripts, unused media, dead CSS, old docs and the pointer `copilot-instructions.md`. The Archive edits (card-wide link, `published === true`, debug logs) are dropped and recoverable from `git stash`. Phase 1 commits the cleanup. | Phase 1 |
 | D1 | Content store backend: Netlify Blobs or Cloudinary raw file? | **Netlify Blobs**: same platform as functions, no extra auth, editable via `netlify blobs:set`. | Phase 3 |
 | D2 | Branching. The `NewPages` branch **auto-publishes to production**. | Each phase on its own branch off `NewPages` (e.g. `phase-4-schedule`), checked via a Netlify branch deploy / deploy preview, then merged. Otherwise every agent push goes live. | All |
-| D3 | The Gallery page currently embeds a YouTube video above the schedule. Keep it on `/Schedule`? | Keep it unless you say otherwise. The architecture doc says "styling unchanged". | Phase 4 |
+| D3 | **Decided 2026-12-29.** The Gallery page embedded a YouTube video beside the schedule. Keep it on `/Schedule`? | **Removed.** It belonged to the SYSTM showcase; the tab shows only the schedule. | Phase 4 |
 | D4 | API key env var is named `REACT_APP_API_KEY`. With CRA, any `REACT_APP_*` var referenced in `src/` gets inlined into the public bundle. | Rename to `EVENINGS_API_KEY` (functions read both during transition). **[HUMAN]** add the new var in Netlify. | Phase 1 |
 | D5 | Answers to arch-doc §9 questions 1, 4, 5, 6 | Only you can answer these. Phase 0 answers 2 and 3. | Phases 5, 9 |
 | D6 | **Decided 2026-12-28.** SMS embed theme and variant? | **Light theme, iframe embed.** The owner chose light; the iframe follows the evenings guide §8 for SPAs. | Phase 9 |
@@ -184,6 +184,13 @@ Working rules:
 
 ## Phase 2 — Shared evenings client and time utilities
 
+> **Status: done 2026-12-29** on branch `EveningsClient` (not merged). Notes for later phases:
+> - `normalizeEvent` keeps the title as sent, so callers still apply `splitTitle(stripAudioExt(title), host)`;
+> - if `host` is set but the title names someone else after `" w/ "`, `splitTitle` keeps the full title;
+> - browsers can't read `Retry-After` (not exposed through CORS), so on a 429 just wait for the next poll or reload.
+>
+> Trimmed after a review against the official docs (2026-12-29): no typed error or `retryAfter`, no client-side window check (the API returns a clear 400), no `todayInBrussels`; `normalizeEvent` only fills in empty text fields. The brief below is the original wording.
+
 **Goal:** One place for API URLs, fetch logic and Brussels-time formatting, so later phases don't copy-paste fetch code.
 
 **Prerequisites:** Phase 0 report (confirmed base URL, endpoints and field names).
@@ -214,7 +221,7 @@ Working rules:
 
 **Acceptance criteria**
 - [ ] Tests cover DST and midnight-crossing cases and pass.
-- [ ] `fetchEvents` sends ISO timestamps and rejects windows > 45 days (unit test with mocked fetch).
+- [ ] `fetchEvents` sends ISO timestamps; `upcomingWindow` is exactly 45 days (the API rejects longer ones).
 - [ ] No component behaviour changed; build passes.
 
 ---
@@ -245,6 +252,13 @@ Working rules:
 ---
 
 ## Phase 4 — Schedule tab (replaces Gallery) — *Priority 1*
+
+> **Status: done 2026-12-29** on branch `phase-4-schedule` (not merged). Agreed changes from the brief below:
+> - built **without Phase 3**: genres (`tags`) and the artist link (`url`) come from the matching track, found by identical image, then title (`src/lib/schedule.js`). Phase 3 is postponed until Phase 7;
+> - no "N going" count, so `fetchEvent` was removed;
+> - no recurrence label: each occurrence already has its own dated row;
+> - the YouTube video was removed (D3): it belonged to the SYSTM showcase;
+> - the Archive ▶ link part of D10 was done here.
 
 **Goal:** Implement arch-doc §4.1.
 
@@ -300,7 +314,7 @@ Working rules:
 2. **`getTracks`**
    - Page through all tracks with `page`/`limit`. Read `x-total` and `x-page-size`; the maximum `limit` is undocumented, so use the effective page size the API reports.
    - Stop when fetched count ≥ `x-total`. Safety stops: an empty page, a **repeated page** (same first id as the previous page) and a cap of 50 pages. Hitting the cap or a repeated page before `x-total` is an error, not a truncated success.
-   - Keep the **response shape** a flat array of tracks, so `getAllTracks.jsx` and the current grid keep working unchanged, but **whitelist** the fields returned: `id, title, description, host, tags, url, image, duration, filetype, listens, published, publishedAt, createdAt, updatedAt`.
+   - Keep the **response shape** a flat array of tracks, so `getAllTracks.jsx` and the current grid keep working unchanged, but **whitelist** the fields returned (**done early, 2026-12-29**, `PUBLIC_FIELDS`; keep it): `id, title, description, host, tags, url, image, duration, filetype, listens, published, publishedAt, createdAt, updatedAt`.
      Phase 0 found undocumented fields, including `transcodedLocation` (another file URL), so stripping only `location` isn't enough.
    - Cache headers: `Cache-Control: public, max-age=60`, `Netlify-CDN-Cache-Control: public, s-maxage=300, stale-while-revalidate=3600`.
 3. **`getPastEvents`** (new)
@@ -426,7 +440,7 @@ Working rules:
      - on `error`/`ended` while playing, or when the stream goes offline mid-play, stop and reset the UI. No immediate retry loop and no infinite spinner.
    - Text gating: `Setlist` and `KoskaRadioMarquee` show now-playing text only when `online`, because offline text fields are stale.
      The marquee shows `name` plus ` w/ host` when `host` is present.
-   - `ArtistImage`: when `online` and the stream `url` is present, the cover links to it (the current track during Always On, otherwise the show). Otherwise it keeps the station page link.
+   - `ArtistImage`: when `online` and the stream `url` is present, the cover links to it. Per the official docs that's the current track's link during Always On, otherwise the link in the station's **live broadcast details**, not the show's page (it was `https://koskaradio.net`, this site, in Phase 0), so skip it when it points here. Otherwise it keeps the station page link.
 4. New `ListenerBadge` component ("N listening"), shown only when `online` and `listeners > 0`. `listeners` is public and can lag ~30 s. Place it next to the marquee/player; style to match.
 5. Verify in devtools that exactly **one** request to the stream endpoint happens per 15 s, and none while the tab is hidden.
 6. (Needs Phase 4) On `/Schedule`, highlight the event where `online && startAt ≤ now < endAt` with an `on-air` class and a small "ON AIR" label. The API can lag at handoffs, so don't require `status === 'running'`.
@@ -475,8 +489,9 @@ Working rules:
 
 **[HUMAN] first:**
 - Create the Cloudinary account (free plan); note the **cloud name** (not secret).
-- Create the `Website/` folder in Google Drive; compress the 24 MB homepage video (target < 10 MB) and upload the six assets in use to Cloudinary with stable public IDs, e.g. `koska/hero` (DoomscrollShort.mp4), `koska/waterfall` (waterfall.mp4), `koska/schedule-bg` (schedule_background.png), `koska/logo` (koska.webp), `koska/footer` (koska copy.jpg), `koska/systm-logo` (SYSTM-logo-logo.png).
+- Create the `Website/` folder in Google Drive; compress the 24 MB homepage video (target < 10 MB) and upload the five assets in use to Cloudinary with stable public IDs, e.g. `koska/hero` (DoomscrollShort.mp4), `koska/waterfall` (waterfall.mp4), `koska/schedule-bg` (schedule_background.png), `koska/logo` (koska.webp), `koska/footer` (koska copy.jpg).
 - Put those public IDs into the content store (`site.heroVideo` etc.).
+- Upload the new page background, if you want one. The old SYSTM background was removed from every page on 2026-12-29 (its file is in git history). The site needs an **optional** `site.background` ID: no ID, no background.
 - The agent may **prepare** re-encoded files and an `ffmpeg` command list in a scratch directory outside the repo, if you want help with this step.
 
 **Agent steps**

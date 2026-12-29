@@ -605,7 +605,7 @@ Important details:
 - `listeners` may lag up to about 30 seconds.
 - When offline, text fields can remain stale; gate display text and player state with `online === true`.
 - The stream URL's channel ID is `id`.
-- `url` is the listener link; during Always On it comes from the track, otherwise it comes from broadcast/show details.
+- `url` is the listener link; during Always On it comes from the track, otherwise from the station's live broadcast details, even during a scheduled show.
 - Responses are cached publicly for 10 seconds and the server may cache for up to 30 seconds.
 
 ### 7.2 What's on air
