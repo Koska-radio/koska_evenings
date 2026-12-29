@@ -15,7 +15,7 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | 0, 1, 2, 4 | **Done and live** (PRs #5 and #6, merged into `NewPages`) |
 | 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
 | 3, 10 | To do together, Step 2. The owner has a Cloudinary account and has uploaded files |
-| 8 | **Done 2026-12-30** on `phase-8-now-playing`; to be merged |
+| 8 | **Done 2026-12-30** on `PlayerRefactor`; to be merged |
 | 9 | To do, Step 3 |
 | 6, 7 | To do with the rest of 5, Step 4 |
 

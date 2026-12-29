@@ -319,7 +319,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks` pagination + `getPastEvents` | 0, 1 |
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
-| 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done 2026-12-30, on `phase-8-now-playing`, not merged** | 2 (4 for highlight) |
+| 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done 2026-12-30, on `PlayerRefactor`, not merged** | 2 (4 for highlight) |
 | 9 | **Step 3.** SMS signup slot on Home | 1 |
 | 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 
