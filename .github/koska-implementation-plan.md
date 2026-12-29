@@ -15,11 +15,11 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | 0, 1, 2, 4 | **Done and live** (PRs #5 and #6, merged into `NewPages`) |
 | 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
 | 3, 10 | To do together, Step 2. The owner has a Cloudinary account and has uploaded files |
-| 8 | To do, Step 1 |
+| 8 | **Done 2026-12-30** on `phase-8-now-playing`; to be merged |
 | 9 | To do, Step 3 |
 | 6, 7 | To do with the rest of 5, Step 4 |
 
-### Step 1: Player, now playing and RSVP removal (Phase 8)
+### Step 1: Player, now playing and RSVP removal (Phase 8). Done 2026-12-30, not merged yet
 
 Goes first because it needs nothing from the owner and shows air on Friday 1 January 2027. Pressing ▶ while off air currently looks like it's playing, with no sound.
 

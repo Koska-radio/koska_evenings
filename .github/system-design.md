@@ -144,7 +144,7 @@ So a show "automatically gets posted to the archive" the moment its slot ends, w
 - `PlayButton` follows the evenings player rules:
   - set `src` only when `streamUrl` changes;
   - stop (disconnect) instead of pausing, so every play rejoins live;
-  - reset on error without an immediate retry.
+  - when the stream drops, retry after a few seconds, waiting longer each time, then give up (decision, 2026-12-30).
 - New: a live **"N listening"** badge from `listeners`.
 - The Schedule tab can highlight the event currently on air when `online` is true and now is between `startAt` and `endAt`.
 

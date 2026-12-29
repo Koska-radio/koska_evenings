@@ -94,11 +94,15 @@ npm run format                   # prettier --write .
 │   ├── App.jsx                    # BrowserRouter, navbar, routes
 │   ├── Home.jsx                   # MainLayout + ArtistInfo + Footer
 │   ├── MainLayout.jsx             # 3 columns: ArtistImage | parallax video | Setlist
-│   ├── ArtistImage.jsx            # now-playing cover (polls stream every 15s)
-│   ├── Setlist.jsx                # now-playing description over video (polls every 15s)
-│   ├── KoskaRadioMarquee.jsx      # now-playing name in navbar (polls every 30s)
-│   ├── PlayButton.jsx             # <audio> with HARDCODED stream URL
-│   ├── ArtistInfo.jsx             # HARDCODED SYSTM collective copy + links
+│   ├── NowPlayingProvider.jsx    # the only stream poll (15s, paused while hidden), useNowPlaying()
+│   ├── PlayerProvider.jsx         # the only <audio>, above the routes, usePlayer()
+│   ├── ArtistImage.jsx            # now-playing cover
+│   ├── Setlist.jsx                # now-playing description over video
+│   ├── KoskaRadioMarquee.jsx      # now-playing name in navbar
+│   ├── PlayButton.jsx             # play/stop button (header and Home), no audio of its own
+│   ├── HomePlayer.jsx             # large player on Home, inside ArtistInfo
+│   ├── ListenerBadge.jsx          # "N listening"
+│   ├── ArtistInfo.jsx             # HomePlayer + HARDCODED SYSTM collective copy + links
 │   ├── Footer.jsx                 # "About Us" copy + image
 │   ├── Schedule.jsx               # upcoming shows from evenings (styles: Gallery.css)
 │   ├── ScheduleItem.jsx           # one expandable schedule row
@@ -107,6 +111,7 @@ npm run format                   # prettier --write .
 │   ├── *.css                      # one global stylesheet per component (see §3.5)
 │   ├── lib/                       # shared logic, unit-tested
 │   │   ├── evenings.js            # evenings client (stream, events) + event/title/tag helpers
+│   │   ├── player.js              # audio connection + reconnect logic (no React)
 │   │   ├── schedule.js            # events + tracks -> Schedule rows
 │   │   └── time.js                # Brussels-time and duration formatting
 │   ├── images/                    # 3 images, ~1 MB, all in use
@@ -148,9 +153,9 @@ They're recoverable from `git stash` (`D0 (2026-12-28): …`). Don't re-apply th
 
 ```
 Browser ──(no auth)──────────────► api.evenings.co/v1/streams/koska-radio/public/
-   │   ArtistImage (15s) · Setlist (15s) · KoskaRadioMarquee (30s): 3 independent polls
+   │   NowPlayingProvider: one poll every 15s, none while the tab is hidden
    │
-   ├──(<audio>)──────────────────► media.evenings.co/s/wLkwgp3q7   (hardcoded in PlayButton)
+   ├──(<audio>)──────────────────► the stream's `streamUrl`   (PlayerProvider, only while listening)
    │
    └──► /.netlify/functions/getTracks ──(Bearer key)──► api.evenings.co/v1/tracks/
           (first page only = max 100 tracks, no caching)
@@ -160,7 +165,7 @@ Browser ──(no auth)──────────────► api.evening
 
 | Route | Component | Data |
 |---|---|---|
-| `/` | `Home` → `MainLayout` (ArtistImage, video, Setlist), `ArtistInfo`, `Footer` | Streams API (×2 polls), hardcoded SYSTM copy |
+| `/` | `Home` → `MainLayout` (ArtistImage, video, Setlist), `ArtistInfo`, `Footer` | `useNowPlaying()`, hardcoded SYSTM copy |
 | `/Schedule` | `Schedule` → `ScheduleItem` list | Events API, plus `getTracks` for genres and artist links |
 | `/Gallery` | Redirects to `/Schedule` (client-side, and 301 in `netlify.toml`) | |
 | `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
@@ -174,11 +179,14 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 
 | Component | Behaviour | Notes / quirks |
 |---|---|---|
-| `PlayButton` | Toggles a single `<audio>`; on play calls `load()` then `play()` (reconnects to live) | Stream URL hardcoded. No offline handling: the stream URL 404s when off air. Spinner can hang if play fails. Pause ≠ stop (see §5, Player) |
-| `ArtistImage` | Shows `image` when online, `schedule_background.png` when `online === false`; links to `evenings.fm/koska-radio` | Shows raw error string on failure |
-| `Setlist` | Scrolling `description` over `/videos/waterfall.mp4` | Shows "No setlist data available" when description is empty |
-| `KoskaRadioMarquee` | `name` repeated 3× in a CSS marquee | Renders a "Loading…" div in the navbar |
-| `Schedule` | Shows that haven't ended, grouped by Brussels day. Matches each event to its track (`findTrack`: same image, else same title) for genres and the artist link | Fetches the raw `getTracks` list because upcoming shows' tracks are unpublished. A track failure only hides genres and artist links. Live shows have no track |
+| `PlayerProvider` + `lib/player.js` | One `<audio>` for the whole site. Sets `src` on play, disconnects fully on stop. On a drop: retries after 3, 6, 12 and 24 s, checking the stream status itself, then stops | A connection silent for 15 s counts as a drop. Retries reset only after 30 s of stable playback. A pause from media keys means stop |
+| `NowPlayingProvider` | Polls the stream; `{online, name, host, description, image, url, streamUrl, listeners, loading, error, refresh}` | Text is emptied while off air (the API's is stale). Name and host are split per D9. A failed poll keeps the last values |
+| `PlayButton` | ▶ / ■ / spinner; used in the header and in `HomePlayer`, always in the same state | Disabled while off air or before the first status arrives. No hardcoded URL fallback |
+| `HomePlayer` | Large button, what's on air, host, listener count, or "Off air" / "Reconnecting…" | Rendered inside `ArtistInfo` |
+| `ArtistImage` | Shows `image` when online, else `schedule_background.png`. Links to the stream's `url` when online, unless that is this site; else to `evenings.fm/koska-radio` | |
+| `Setlist` | Scrolling `description` over `/videos/waterfall.mp4` | Only the video when there is no description or the station is off air |
+| `KoskaRadioMarquee` | `name w/ host` repeated 3× in a CSS marquee, or "Koska Radio is off air" | Renders a "Loading…" div in the navbar |
+| `Schedule` | Shows that haven't ended, grouped by Brussels day. Matches each event to its track (`findTrack`: same image, else same title) for genres and the artist link | Fetches the raw `getTracks` list because upcoming shows' tracks are unpublished. A track failure only hides genres and artist links. Live shows have no track. Marks the running show "ON AIR" while the station is online |
 | `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; click to expand | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website, default `→` |
 | `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to `weblink`) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
 | `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink` is always `https://evenings.fm/koska-radio/tracks/<id>` (D10; `url` is often an Instagram). Keeps `published !== false` | Function returns whitelisted fields only |
@@ -316,7 +324,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks` pagination + `getPastEvents` | 0, 1 |
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
-| 8 | **Step 1, next** (plus RSVP removal and a central Home player sharing the header's audio). `NowPlayingProvider`, dynamic `streamUrl`, listener badge | 2 (4 for highlight) |
+| 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done 2026-12-30, on `phase-8-now-playing`, not merged** | 2 (4 for highlight) |
 | 9 | **Step 3.** SMS signup slot on Home | 1 |
 | 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 
@@ -412,9 +420,7 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 
 ### 8.4 Existing bugs and tech debt (don't fix outside the relevant phase)
 
-- Three duplicate stream polls; PlayButton has no offline state and can show an endless spinner (Phase 8).
 - Archive cards show no duration (Phase 7 adds a formatted one).
-- Raw `err.message` shown to users in ArtistImage, Setlist and Marquee.
 - "Space Mono" is never loaded (no `@font-face` or Google Fonts link).
 - Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error` with white text, which also applies to ArtistImage's loading/error states on the white page.
 - Node version not pinned for Netlify builds.
