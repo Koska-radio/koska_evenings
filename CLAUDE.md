@@ -279,7 +279,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
   - Use the API's `streamUrl`, never a hardcoded one.
   - Set `<audio>.src` **only when `streamUrl` changes**; polling must never touch the audio element.
   - **Stop, don't pause:** `pause(); removeAttribute('src'); load()`.
-  - On `ended` or `error`, reset the UI and don't retry immediately.
+  - On `ended` or `error` while listening, retry after a short wait, then give up after a few tries (agreed 2026-12-30).
   - Disable playback when offline. Start playback inside a user gesture.
 - **SMS embed (Phase 9):** prefer the **iframe** `https://evenings.fm/embed/koska-radio/sms`, which has a fixed ~190 px height and avoids script re-init in an SPA. **Light theme** (decision D6, decided).
   The script variant is `<div data-evenings-sms="koska-radio">` + `https://evenings.fm/embed/sms.js`.
@@ -316,7 +316,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks` pagination + `getPastEvents` | 0, 1 |
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
-| 8 | **Step 1, next.** `NowPlayingProvider`, dynamic `streamUrl`, listener badge | 2 (4 for highlight) |
+| 8 | **Step 1, next** (plus RSVP removal and a central Home player sharing the header's audio). `NowPlayingProvider`, dynamic `streamUrl`, listener badge | 2 (4 for highlight) |
 | 9 | **Step 3.** SMS signup slot on Home | 1 |
 | 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 

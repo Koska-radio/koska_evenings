@@ -19,12 +19,23 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | 9 | To do, Step 3 |
 | 6, 7 | To do with the rest of 5, Step 4 |
 
-### Step 1: Player and now playing (Phase 8)
+### Step 1: Player, now playing and RSVP removal (Phase 8)
 
 Goes first because it needs nothing from the owner and shows air on Friday 1 January 2027. Pressing ▶ while off air currently looks like it's playing, with no sound.
 
-- Follow the Phase 8 brief: one shared poll, an "off air" state, a listener count and an "on air" marker on the Schedule.
-- **[HUMAN] decision:** if the stream drops while someone is listening, the official docs say to retry after a short wait; the brief says to stop. Recommended: follow the official docs.
+**1a. Remove RSVP from the Schedule** (do this first; it's small). The RSVP link was a misunderstanding: these are scheduled shows, not events people attend. Remove the `rsvp` link in `src/lib/schedule.js`, its icon in `ScheduleItem.jsx`, and the matching test expectations. The artist link stays. Shows must still be **Public** in evenings.fm, because the API returns only public ones.
+
+**1b. One shared player, two places to control it**
+- **Header:** the original ▶ button stays next to the marquee, on every page.
+- **Home:** a larger, central player combined with the `ArtistInfo` section, in that section's current place and panel style. It shows the play/stop button, what's on air (`name`, plus the host) and the listener count, or "Off air". The cover and description are already on Home (`ArtistImage`, `Setlist`), so don't repeat them.
+- Both control the **same single `<audio>` element**, which lives above the routes (in or next to `NowPlayingProvider`). They always show the same state, never play twice, and playback continues when you change page.
+- Follow evenings' [HTML player guide](https://evenings.fm/docs/how-to-build-an-html-audio-player-with-evenings): set `src` fresh on play, disconnect fully on stop, disable while off air, and never touch the audio from polling. Keep our 15 s poll. The low-latency (MSE) player isn't needed for a music stream.
+
+**1c. The rest of the Phase 8 brief:** one shared poll instead of three, and an "on air" marker on the Schedule.
+
+**Agreed decision (Step 1, 2026-12-30): retry when the stream drops.** If playback ends or fails while someone is listening, show "Reconnecting…", wait a few seconds and try again, waiting longer each time. After a few failed tries, stop and show "Off air" or ▶. Pressing stop cancels the retry. This follows the official Streams docs and replaces "stop and reset" in the Phase 8 brief. Polling pauses in hidden tabs, where people often keep listening, so each retry must check the stream status itself.
+
+**Open question for the owner:** the SYSTM text in `ArtistInfo`. Default: keep it below the player until Step 2 replaces it.
 
 ### Step 2: Cloudinary and content file (Phases 3 + 10)
 
@@ -306,6 +317,7 @@ Working rules:
 
 > **Status: done 2026-12-29** (merged and live, PR #6). Agreed changes from the brief below:
 > - built **without Phase 3**: genres (`tags`) and the artist link (`url`) come from the matching track, found by identical image, then title (`src/lib/schedule.js`). Phase 3 now goes with Phase 10;
+> - the RSVP link was built but is **to be removed in Step 1** (owner, 2026-12-30);
 > - no "N going" count, so `fetchEvent` was removed;
 > - no recurrence label: each occurrence already has its own dated row;
 > - the YouTube video was removed (D3): it belonged to the SYSTM showcase;
@@ -474,7 +486,7 @@ Working rules:
 
 ## Phase 8 — Unified now-playing layer — *Priority 3*
 
-> **Read first:** this is Step 1 in "Where we are and what's next".
+> **Read first:** this is Step 1 in "Where we are and what's next", which adds the central Home player and the agreed retry behaviour.
 
 **Goal:** §4.3: one polling loop instead of three, a dynamic stream URL, and a listener badge.
 
@@ -496,7 +508,7 @@ Working rules:
      - set `audio.src` **only on play and only if it differs** from `streamUrl`; polling must never touch the audio element;
      - **stop instead of pause**: `audio.pause(); audio.removeAttribute('src'); audio.load();`, so the next play reconnects at the live point;
      - when `online === false`, show a disabled "off air" state instead of trying to play a 404;
-     - on `error`/`ended` while playing, or when the stream goes offline mid-play, stop and reset the UI. No immediate retry loop and no infinite spinner.
+     - on `error`/`ended` while playing: retry after a short wait, as agreed in Step 1. No immediate retry loop and no infinite spinner.
    - Text gating: `Setlist` and `KoskaRadioMarquee` show now-playing text only when `online`, because offline text fields are stale.
      The marquee shows `name` plus ` w/ host` when `host` is present.
    - `ArtistImage`: when `online` and the stream `url` is present, the cover links to it. Per the official docs that's the current track's link during Always On, otherwise the link in the station's **live broadcast details**, not the show's page (it was `https://koskaradio.net`, this site, in Phase 0), so skip it when it points here. Otherwise it keeps the station page link.
