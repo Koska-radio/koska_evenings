@@ -83,3 +83,22 @@ test("stops waiting for a slow file", async () => {
   });
   expect(screen.getByText(/SYSTM collective/)).toBeInTheDocument();
 });
+
+test("shows one signup form with the texts from the file", async () => {
+  content = file({ sms: { heading: "Text me", description: "50% & more" } });
+  await renderApp();
+  expect(screen.getByRole("heading", { name: "Text me" })).toBeInTheDocument();
+  const { origin, pathname, searchParams } = new URL(
+    screen.getByTitle("Subscribe via SMS").src,
+  );
+  expect(origin + pathname).toBe("https://evenings.fm/embed/koska-radio/sms");
+  expect(searchParams.get("theme")).toBe("light");
+  expect(searchParams.get("description")).toBe("50% & more");
+});
+
+test("sms: null hides the signup form", async () => {
+  content = file({ sms: null });
+  await renderApp();
+  expect(screen.getByText(/SYSTM collective/)).toBeInTheDocument();
+  expect(screen.queryByTitle("Subscribe via SMS")).not.toBeInTheDocument();
+});

@@ -13,6 +13,7 @@ test("uses every valid field", () => {
     logo: IMAGE,
     offAirCover: IMAGE,
     aboutImage: IMAGE,
+    sms: { heading: "H", description: "D", button: "B" },
     showcase: {
       title: "New",
       text: ["One", "Two"],
@@ -36,8 +37,13 @@ test("one wrong field falls back alone and is reported", () => {
   expect(warnings).toEqual(['"logo" must be a full https:// address']);
 });
 
-test("empty background and null showcase switch those off", () => {
-  const { content, warnings } = parse({ background: "", showcase: null });
+test("empty background, null showcase and null sms switch those off", () => {
+  const { content, warnings } = parse({
+    background: "",
+    showcase: null,
+    sms: null,
+  });
+  expect(content.sms).toBeNull();
   expect(content.background).toBe("");
   expect(content.showcase).toBeNull();
   expect(warnings).toEqual([]);
@@ -71,6 +77,16 @@ test.each([
   });
   expect(content.showcase.links).toHaveLength(kept);
   expect(warnings).toHaveLength(1);
+});
+
+test("each sms text falls back alone", () => {
+  const sms = { heading: "Texts", button: "x".repeat(31) };
+  const { content, warnings } = parse({ sms });
+  expect(content.sms).toEqual({ ...DEFAULT_CONTENT.sms, heading: "Texts" });
+  expect(warnings).toEqual([
+    '"sms.button" must be a text of at most 30 characters',
+  ]);
+  expect(parse({ sms: "text" }).content.sms).toEqual(DEFAULT_CONTENT.sms);
 });
 
 test("the address changes every 5 minutes, so edits show up", () => {

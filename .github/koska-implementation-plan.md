@@ -16,7 +16,7 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
 | 3, 10 | **Code live 2026-12-30** (Step 2, PR #9): content file and page background. Waiting for uploads |
 | 8 | **Done and live 2026-12-30** (PR #7) |
-| 9 | To do, Step 3 |
+| 9 | **Built 2026-12-30** (Step 3, branch `sms-signup`), not live yet |
 | 6, 7 | To do with the rest of 5, Step 4 |
 
 ### Step 1: Player, now playing and RSVP removal (Phase 8). Done and live 2026-12-30
@@ -51,7 +51,9 @@ Goal: swap or add graphics and Home text **without a deploy**, then delete `publ
 
 ### Step 3: SMS signup on Home (Phase 9)
 
-As in the brief. **[HUMAN]** test signup with a real phone number.
+Built 2026-12-30 as `SmsSignup`, in the Home panel between the player and the showcase text. No separate `SignupSlot`: there's only one form, so add a container if an email form ever comes. Texts can be changed through `sms` in the content file.
+
+**[HUMAN]** test signup with a real phone number.
 
 ### Step 4: Archive and showcases (Phases 5 + 6 + 7)
 

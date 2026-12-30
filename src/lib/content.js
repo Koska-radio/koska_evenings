@@ -1,5 +1,5 @@
-// The editable site content: graphics and the showcase text on Home. It's one
-// JSON file in Cloudinary, so it changes without a deploy.
+// The editable site content: graphics and the texts on Home. It's one JSON
+// file in Cloudinary, so it changes without a deploy.
 // Editor guide: .github/content-guide.md.
 
 import { fetchJson, parseLink } from "./evenings";
@@ -16,6 +16,11 @@ export const DEFAULT_CONTENT = {
   logo,
   offAirCover,
   aboutImage,
+  sms: {
+    heading: "Get a text when we go live",
+    description: "At most one text a day. Reply S to stop.",
+    button: "Verify number",
+  },
   showcase: {
     title: "Koska Radio presents SYSTM collective",
     text: [
@@ -46,6 +51,9 @@ export const contentUrl = (now = Date.now()) =>
   `${CLOUDINARY}/raw/upload/v${
     (Math.floor(now / REFRESH_MS) * REFRESH_MS) / 1000
   }/koska-content.json`;
+
+// Longer texts are silently ignored by evenings' form (the heading is ours).
+const SMS_LIMITS = { heading: 80, description: 200, button: 30 };
 
 /** Asks Cloudinary for a compressed image no wider than `width`. */
 export const resized = (url, width) =>
@@ -79,9 +87,26 @@ function parseShowcase(showcase, warn) {
   };
 }
 
+function parseSms(sms, warn) {
+  const texts = { ...DEFAULT_CONTENT.sms };
+  if (!isObject(sms)) {
+    warn('"sms" must be an object');
+    return texts;
+  }
+  for (const [field, max] of Object.entries(SMS_LIMITS)) {
+    if (isText(sms[field]) && sms[field].length <= max) {
+      texts[field] = sms[field];
+    } else if (sms[field] !== undefined) {
+      warn(`"sms.${field}" must be a text of at most ${max} characters`);
+    }
+  }
+  return texts;
+}
+
 /**
  * Checks each field on its own, so one mistake never takes down the rest. An
- * empty "background" means a white page; a null "showcase" hides that section.
+ * empty "background" means a white page; a null "showcase" or "sms" hides that
+ * section.
  */
 export function parseContent(
   raw,
@@ -103,6 +128,8 @@ export function parseContent(
   else if (raw.showcase !== undefined) {
     content.showcase = parseShowcase(raw.showcase, warn);
   }
+  if (raw.sms === null) content.sms = null;
+  else if (raw.sms !== undefined) content.sms = parseSms(raw.sms, warn);
   return content;
 }
 

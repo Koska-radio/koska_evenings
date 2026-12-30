@@ -28,6 +28,11 @@ Keep a copy of the last working version.
   "logo": "https://res.cloudinary.com/.../v123/logo.png",
   "offAirCover": "https://res.cloudinary.com/.../v123/off-air.png",
   "aboutImage": "https://res.cloudinary.com/.../v123/about.png",
+  "sms": {
+    "heading": "Get a text when we go live",
+    "description": "At most one text a day. Reply S to stop.",
+    "button": "Verify number"
+  },
   "showcase": {
     "title": "Koska Radio presents ...",
     "text": ["First paragraph.", "Second paragraph."],
@@ -42,6 +47,7 @@ Keep a copy of the last working version.
 | `logo` | Top left, shown 32 px high | |
 | `offAirCover` | Square cover in the player when nothing is on air | |
 | `aboutImage` | Next to "About Us" | |
+| `sms` | Texts of the SMS signup on Home. At most 80, 200 and 30 characters. Keep "at most one text a day" and "Reply S to stop" in the description | `null` hides the signup |
 | `showcase` | Text under the player on Home | `null` hides it |
 
 Leave a field out to use the version built into the site.
