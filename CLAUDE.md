@@ -211,7 +211,7 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
   and `Marquee.css`). Grep before adding a class name.
 - Visual language: light theme (greys `#333/#444/#666/#888`),
   monospace type (`"Space Mono"` declared but **never loaded**, so the browser's monospace font is used;
-  `'Courier New'` for schedule details), "water glass" on the header, Home panel and footer (one shared rule in `index.css`: nearly clear, saturated backdrop, drifting light, still under `prefers-reduced-motion`),
+  `'Courier New'` for schedule details), "water glass" on the header, Home panel, Schedule list and footer (one shared rule in `index.css`: nearly clear, saturated backdrop, drifting light, still under `prefers-reduced-motion`),
   platform hover colours (SoundCloud `#ff5500`, Instagram `#e4405f`, Spotify `#1db954`).
 - Breakpoints used everywhere: `1024px`, `768px`, `480px`. Check new UI at 375 px.
 - `App.css` documents the z-index stack: navbar 1000, logos 10, main 1, page background -1.

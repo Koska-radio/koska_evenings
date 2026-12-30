@@ -23,11 +23,12 @@ code {
    SHARED UTILITY CLASSES
    ========================================== */
 
-/* Water glass, shared by the header, the Home panel and the footer so they
-   always match. Almost no white; the pale background gets stronger colours
+/* Water glass, shared by the header, the Home panel, the Schedule list and the
+   footer so they always match. Almost no white; the pale background gets stronger colours
    behind the glass, and soft light drifts slowly below the text. */
 .navbar,
 .artist-info-content,
+.schedule-container,
 .footer-container {
   overflow: hidden; /* clips the light */
   background-color: rgba(255, 255, 255, 0.08);
@@ -43,12 +44,14 @@ code {
   backdrop-filter: blur(12px) contrast(0.3) brightness(1.55) saturate(350%);
 }
 
-.artist-info-content {
+.artist-info-content,
+.schedule-container {
   position: relative; /* the header and footer are positioned already */
 }
 
 .navbar::before,
 .artist-info-content::before,
+.schedule-container::before,
 .footer-container::before {
   content: "";
   position: absolute;
@@ -90,6 +93,7 @@ code {
 @media (prefers-reduced-motion: reduce) {
   .navbar::before,
   .artist-info-content::before,
+  .schedule-container::before,
   .footer-container::before {
     animation: none;
   }
