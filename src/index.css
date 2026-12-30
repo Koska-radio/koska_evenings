@@ -14,14 +14,33 @@ body {
 }
 
 /* ==========================================
+   HOVER
+   ========================================== */
+
+/* The only hover effect on the site: everything clickable fades a little. Don't
+   add others per component. Touch screens skip it, as it would stick after a tap. */
+a,
+button {
+  transition: opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  a:hover,
+  button:enabled:hover {
+    opacity: 0.5;
+  }
+}
+
+/* ==========================================
    WATER GLASS
    ========================================== */
 
-/* Water glass, shared by the header, the Home panel, the Schedule list and the
+/* Water glass, shared by the header, the Home and collective panels, the Schedule list and the
    footer so they always match. Almost no white; the pale background gets stronger colours
    behind the glass, and soft light drifts slowly below the text. */
 .navbar,
 .home-panel,
+.collective-panel,
 .schedule-container,
 .footer-container {
   overflow: hidden; /* clips the light */
@@ -39,12 +58,14 @@ body {
 }
 
 .home-panel,
+.collective-panel,
 .schedule-container {
   position: relative; /* the header and footer are positioned already */
 }
 
 .navbar::before,
 .home-panel::before,
+.collective-panel::before,
 .schedule-container::before,
 .footer-container::before {
   content: "";
@@ -87,6 +108,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .navbar::before,
   .home-panel::before,
+  .collective-panel::before,
   .schedule-container::before,
   .footer-container::before {
     animation: none;
