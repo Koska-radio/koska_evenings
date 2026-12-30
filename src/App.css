@@ -7,7 +7,23 @@
  * 1000: .navbar - Top navigation bar
  * 10: .koska-logo - Navbar logo
  * 1: .main-container - Main content wrapper
+ * -1: .page-background - Page background
  */
+
+/* Page background (image set in App.jsx from the site content). A fixed layer,
+   because iOS ignores `background-attachment: fixed`. The image always spans the
+   full width, never cropped at the sides; on screens taller than the image, it
+   continues above and below. */
+.page-background {
+  position: fixed;
+  inset: 0;
+  height: 100lvh; /* no gap or jump when a phone hides its address bar */
+  z-index: -1;
+  background-position: center;
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+  pointer-events: none;
+}
 
 .app {
   min-height: 100vh;
@@ -42,8 +58,7 @@
   align-items: center;
   justify-content: center;
   padding: 0.5rem 2rem 0.5rem 5rem;
-  background-color: #444444;
-  color: white;
+  color: #222;
   gap: 2rem;
   width: 100%;
   height: 3rem;
@@ -55,7 +70,7 @@
   left: 0;
   right: 0;
   z-index: 1000;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid rgba(51, 51, 51, 0.1);
 }
 
 .navbar-logo {
@@ -91,25 +106,22 @@
 }
 
 .nav-links a {
-  color: white;
+  color: #222;
   text-decoration: none;
   padding: 0.3rem 0.8rem;
   transition: all 0.2s ease;
-  opacity: 0.8;
   font-size: 0.9rem;
   position: relative;
   top: 0;
 }
 
 .nav-links a:hover {
-  opacity: 1;
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(51, 51, 51, 0.08);
   top: 1px;
 }
 
 .nav-links a.active {
-  opacity: 0.9;
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: rgba(51, 51, 51, 0.12);
   top: 1px;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
 }
@@ -123,7 +135,7 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: white;
+  color: #333;
   cursor: pointer;
   width: 2.5rem;
   height: 2.5rem;

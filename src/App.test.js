@@ -32,7 +32,9 @@ describe("App smoke test", () => {
 
     expect(global.fetch).toHaveBeenCalled();
     for (const [url] of global.fetch.mock.calls) {
-      expect(url).toMatch(/^https:\/\/api\.evenings\.co\/v1\/streams\/koska-radio\/public/);
+      expect(url).toMatch(
+        /^https:\/\/(api\.evenings\.co\/v1\/streams\/koska-radio\/public|res\.cloudinary\.com\/.+\/koska-content\.json)$/,
+      );
     }
   });
 });

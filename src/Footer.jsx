@@ -1,8 +1,11 @@
 import React from "react";
 import "./Footer.css";
-import koskaCopy from "./images/koska copy.jpg";
+import { useContent } from "./ContentProvider";
+import { resized } from "./lib/content";
 
 function Footer() {
+  const { aboutImage, loading } = useContent();
+
   return (
     <footer className="footer-container">
       <div className="footer-left">
@@ -31,12 +34,14 @@ function Footer() {
         </p>
       </div>
       <div className="footer-right">
-        <img 
-          src={koskaCopy} 
-          alt="Koska Artwork" 
-          className="footer-image"
-          loading="lazy"
-        />
+        {!loading && (
+          <img 
+            src={resized(aboutImage, 1200)} 
+            alt="Koska Artwork" 
+            className="footer-image"
+            loading="lazy"
+          />
+        )}
       </div>
     </footer>
   );

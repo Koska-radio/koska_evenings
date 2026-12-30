@@ -1,7 +1,7 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-29** (Phases 0, 1, 2 and 4 are done and live). The evenings.fm
+Last verified against the code on **2026-12-29** (Phases 0, 1, 2, 4 and 8 are done and live). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
 
 ---
@@ -21,7 +21,8 @@ implementation plan.** These are the only project docs:
 | `CLAUDE.md` (this file) | **Single guide** to the current code, rules, evenings essentials and known issues | Current |
 | `.github/evenings_API_docs.md` | **Canonical evenings.fm API reference** for this project (endpoints, fields, rate limits, player and schedule patterns) | Verified 2026-12-28 |
 | `.github/system-design.md` | **Target architecture.** What we're building and why | Agreed, pre-implementation (2026-11-14; API corrections 2026-12-28) |
-| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0, 1, 2 and 4 done and live. The order of the rest was revised 2026-12-29 |
+| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0, 1, 2, 4 and 8 done and live; content file (3, part of 10) built |
+| `.github/content-guide.md` | **For site editors:** how to change graphics and Home text through `koska-content.json` | Current |
 
 `.github/copilot-instructions.md` is only a pointer to this file; don't add guidance there.
 If these docs disagree, **stop and ask**. Don't pick one silently. For anything about the evenings
@@ -99,7 +100,8 @@ npm run format                   # prettier --write .
 │   ├── PlayButton.jsx             # play/stop button (header and Home), no audio of its own
 │   ├── HomePlayer.jsx             # Home panel: cover + evenings link, player, tracklist
 │   ├── ListenerBadge.jsx          # "N listening"
-│   ├── ArtistInfo.jsx             # HomePlayer + HARDCODED SYSTM collective copy + links
+│   ├── ContentProvider.jsx        # loads koska-content.json once, useContent()
+│   ├── ArtistInfo.jsx             # HomePlayer + showcase text and links (content file)
 │   ├── Footer.jsx                 # "About Us" copy + image
 │   ├── Schedule.jsx               # upcoming shows from evenings (styles: Gallery.css)
 │   ├── ScheduleItem.jsx           # one expandable schedule row
@@ -108,10 +110,11 @@ npm run format                   # prettier --write .
 │   ├── *.css                      # one global stylesheet per component (see §3.5)
 │   ├── lib/                       # shared logic, unit-tested
 │   │   ├── evenings.js            # evenings client (stream, events) + event/title/tag helpers
-│   │   ├── player.js              # audio connection + reconnect logic (no React)
+│   │   ├── content.js             # content file: address, field checks, built-in fallbacks
+│   │   ├── player.js
 │   │   ├── schedule.js            # events + tracks -> Schedule rows
 │   │   └── time.js                # Brussels-time and duration formatting
-│   ├── images/                    # 3 images, ~1 MB, all in use
+│   ├── images/                    # 3 images, ~1 MB: built-in fallbacks for the content file
 │   ├── App.test.js                # App smoke test (fetch + axios mocked)
 │   └── setupTests.js              # jest-dom + TextEncoder polyfill
 ├── build/                         # local build output, gitignored
@@ -162,13 +165,13 @@ Browser ──(no auth)──────────────► api.evening
 
 | Route | Component | Data |
 |---|---|---|
-| `/` | `Home` → `ArtistInfo` (with `HomePlayer`), `Footer` | `useNowPlaying()`, hardcoded SYSTM copy |
+| `/` | `Home` → `ArtistInfo` (with `HomePlayer`), `Footer` | `useNowPlaying()`, `useContent()` |
 | `/Schedule` | `Schedule` → `ScheduleItem` list | Events API, plus `getTracks` for genres and artist links |
 | `/Gallery` | Redirects to `/Schedule` (client-side, and 301 in `netlify.toml`) | |
 | `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
 
 The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`, not a link), NavLinks Home/Schedule/Archive, `PlayButton`,
-`KoskaRadioMarquee`. There is no page background: the SYSTM logo was removed on 2026-12-29, and a new one will come from Cloudinary. Route paths are
+`KoskaRadioMarquee`. The page background is a pastel image from Cloudinary, set through the content file. Route paths are
 **case-sensitive and capitalised** (`/Schedule`, `/Archive`). `netlify.toml` has an SPA catch-all
 (`/* → /index.html 200`), so hard reloads of client routes work.
 
@@ -185,8 +188,9 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 | `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; click to expand | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website, default `→` |
 | `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to `weblink`) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
 | `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink` is always `https://evenings.fm/koska-radio/tracks/<id>` (D10; `url` is often an Instagram). Keeps `published !== false` | Function returns whitelisted fields only |
-| `ArtistInfo` | Hardcoded SYSTM showcase text + 3 links | Replaced by content store in Phase 7 |
-| `Footer` | Static "About Us" copy + `koska copy.jpg` | |
+| `ContentProvider` + `lib/content.js` | Fetches `koska-content.json` from Cloudinary once per page load: `background, logo, offAirCover, aboutImage, showcase{title,text[],links[]}` | Each field is checked separately and falls back to `DEFAULT_CONTENT`. The version number in the address changes every 5 min, because Cloudinary's CDN caches for 30 days and ignores query strings. Wait for `loading` before showing content. After 4 s the built-in content is used |
+| `ArtistInfo` | `HomePlayer` plus the showcase text and links from the content file | `showcase: null` hides the text |
+| `Footer` | Static "About Us" copy + `aboutImage` from the content file | |
 
 ### 3.4 Netlify
 
@@ -205,12 +209,12 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 - Plain global CSS, one file per component, imported from the component. **There is no CSS
   scoping**, so class names collide across files (e.g. `.loading`/`.error` in both `index.css`
   and `Marquee.css`). Grep before adding a class name.
-- Visual language: light theme (white body, `#444` navbar, greys `#333/#444/#666/#888`),
+- Visual language: light theme (greys `#333/#444/#666/#888`),
   monospace type (`"Space Mono"` declared but **never loaded**, so the browser's monospace font is used;
-  `'Courier New'` for schedule details), translucent white panels with `backdrop-filter: blur`,
+  `'Courier New'` for schedule details), "water glass" on the header, Home panel, Schedule list and footer (one shared rule in `index.css`: nearly clear, saturated backdrop, drifting light, still under `prefers-reduced-motion`),
   platform hover colours (SoundCloud `#ff5500`, Instagram `#e4405f`, Spotify `#1db954`).
 - Breakpoints used everywhere: `1024px`, `768px`, `480px`. Check new UI at 375 px.
-- `App.css` documents the z-index stack: navbar 1000, logos 10, main 1.
+- `App.css` documents the z-index stack: navbar 1000, logos 10, main 1, page background -1.
 
 ### 3.6 Media
 
@@ -300,7 +304,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 ## 6. Target architecture (summary — full detail in `.github/system-design.md`)
 
 - **evenings.fm** is the source of truth for shows (events), mixes (tracks), hosts, descriptions, cover art, listeners and SMS.
-- **Content store:** one JSON document (`showcases[]`, `artists[]`, `site`) in **Netlify Blobs** (store `content`, key `site.json`), served by a cached `getContent` function. Join key: `artists[].host` **must exactly match** the evenings `host` string. May later move to Sanity with the same contract.
+- **Content store (superseded by D1, 2026-12-30: `koska-content.json` in Cloudinary, see §3.3):** one JSON document (`showcases[]`, `artists[]`, `site`) in **Netlify Blobs** (store `content`, key `site.json`), served by a cached `getContent` function. Join key: `artists[].host` **must exactly match** the evenings `host` string. May later move to Sanity with the same contract.
 - **Cloudinary** (free plan) serves all site media by public ID, fed from a Google Drive `Website/` folder.
 - **Functions:** `getTracks` (paginated, CDN-cached), `getPastEvents` (45-day windows back to the first show, cached), `getContent`.
 - **Routes:** `/` (hero, now playing, setlist, SMS signup) · `/Schedule` (upcoming events) · `/Gallery` → 301 to `/Schedule` · `/Archive` (showcases, hosts, all mixes) · `/Archive/:showcase`.
@@ -314,18 +318,18 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 0 | Verify evenings API against real data (**read-only, no repo changes**). **Done 2026-12-28**, see §8.3 | — |
 | 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback). **Done 2026-12-28** | — |
 | 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests). **Done 2026-12-29** | 1 |
-| 3 | **Step 2, with Phase 10.** Content store + `getContent` + schema + validator | 1 |
+| 3 | Content file `koska-content.json` in Cloudinary, read directly by the browser (no function). **Built 2026-12-30**; waiting for the owner to upload it | 1 |
 | 4 | Schedule tab replaces Gallery. **Done 2026-12-29** | 0, 2, 3 |
 | 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks` pagination + `getPastEvents` | 0, 1 |
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
-| 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done 2026-12-30, on `PlayerRefactor`, not merged** | 2 (4 for highlight) |
+| 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done and live 2026-12-30** (PR #7) | 2 (4 for highlight) |
 | 9 | **Step 3.** SMS signup slot on Home | 1 |
 | 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 
 Owner decisions D0–D10 are listed at the top of the plan. D0, D6 and D8–D10 were decided on 2026-12-28. All of them:
 - D0: keep the cleanup, drop the Archive edits (decided);
-- D1: content store backend (open: Cloudinary raw file preferred, test first);
+- D1: content file in Cloudinary, edited by hand (decided 2026-12-30);
 - D2: branching;
 - D3: YouTube on `/Schedule` (decided 2026-12-29: removed, it belonged to the SYSTM showcase);
 - D4: env var rename (done);
@@ -417,7 +421,7 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 
 - Archive cards show no duration (Phase 7 adds a formatted one).
 - "Space Mono" is never loaded (no `@font-face` or Google Fonts link).
-- Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error` with white text.
+- Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error`.
 - Node version not pinned for Netlify builds.
 
 ---
