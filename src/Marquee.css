@@ -1,6 +1,6 @@
 .marquee-container {
   background-color: transparent; /* Changed from #000 to match your navbar */
-  color: #fff;
+  color: #333;
   padding: 0 15px;
   overflow: hidden;
   white-space: nowrap;
@@ -32,7 +32,7 @@
   text-align: center;
   padding: 0 20px;
   font-family: "Space Mono", monospace;
-  color: #fff;
+  color: #333;
   white-space: nowrap;
 }
 

@@ -5,6 +5,7 @@
 .archive-container {
   width: 90%;
   max-width: 1400px;
+  box-sizing: border-box; /* wider than a phone otherwise */
   margin: 0 auto;
   padding: 40px 20px;
 }

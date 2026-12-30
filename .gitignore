@@ -138,3 +138,8 @@ dist
 .env.local
 # Local Netlify folder
 .netlify
+
+# Koska: CRA build output (Netlify builds from source), macOS metadata, Claude Code local settings
+/build/
+**/.DS_Store
+.claude/
