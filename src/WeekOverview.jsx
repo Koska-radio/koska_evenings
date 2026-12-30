@@ -33,11 +33,11 @@ function WeekOverview({ week }) {
       <p className="week-footer">
         <span>All times are Brussels time</span>
         <a
-          href={`${STATION_PAGE}/schedule`}
+          href={`${STATION_PAGE}/schedule?week=${week[0].day}`} // the same week
           target="_blank"
           rel="noopener noreferrer"
         >
-          Full calendar on Evenings ↗
+          Full schedule on Evenings ↗
         </a>
       </p>
     </div>
