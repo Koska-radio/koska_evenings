@@ -5,7 +5,7 @@
 /* Layers, from top to bottom:
  *   1000  .navbar
  *      2  .home-container
- *      1  .archive-page, .footer-container
+ *      1  .archive-page (also around a collective's page), .footer-container
  *     -1  .page-background
  */
 

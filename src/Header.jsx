@@ -18,7 +18,7 @@ function Logo() {
   );
 }
 
-/** The bar at the top of every page. NavLink marks the current page "active". */
+/** The bar at the top of every page. NavLink tells screen readers the current page. */
 function Header() {
   return (
     <header className="navbar">

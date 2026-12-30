@@ -2,6 +2,7 @@ import React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import "./App.css";
 import Archive from "./Archive";
+import CollectivePage from "./CollectivePage";
 import { ContentProvider, useContent } from "./ContentProvider";
 import Header from "./Header";
 import Home from "./Home";
@@ -35,6 +36,7 @@ function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/Schedule" element={<Schedule />} />
                   <Route path="/Archive" element={<Archive />} />
+                  <Route path="/Archive/:slug" element={<CollectivePage />} />
                   {/* The Schedule's old address */}
                   <Route
                     path="/Gallery"

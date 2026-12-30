@@ -100,6 +100,8 @@ flowchart LR
 
 ### 4.2 Archive tab: past mixes, showcases and hosts — Priority 2
 
+> **Replaced 2026-12-30** by "Step 4" in the implementation plan: a show appears once it's published in evenings and its slot is over, and the page is a row of artists/collectives with their showcases, above a grid of all past shows.
+
 The Archive becomes the home of everything that has **already aired**, grouped by showcase and host.
 
 **Showcases.** Our programming is organised into showcases (e.g. the most recent, by SYSTM). A showcase page groups all shows that belonged to it, together with the collective's description, links and imagery. This also replaces the hardcoded SYSTM block in `ArtistInfo.jsx`.

@@ -69,7 +69,7 @@ function Schedule() {
         {events && <WeekOverview week={buildWeek(days)} />}
         {message && <p className="schedule-message">{message}</p>}
         {days.map(({ day, header, items }) => (
-          <section key={day} id={day} className="schedule-section">
+          <section key={day} className="schedule-section">
             <h2 className="schedule-day">{header}</h2>
             <ul className="schedule-list">
               {items.map(({ key, isRunning, ...item }) => (

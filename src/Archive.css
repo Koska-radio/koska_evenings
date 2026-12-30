@@ -1,5 +1,6 @@
 /* ==========================================
-   ARCHIVE PAGE STYLES
+   ARCHIVE PAGE
+   The page layout (shared with a collective's page) and the row of collectives
    ========================================== */
 
 .archive-page {
@@ -18,124 +19,120 @@
   padding: 40px 20px;
 }
 
-.tracks-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 30px;
+.archive-container h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  color: #333;
+}
+
+/* Scrolls sideways once the collectives no longer fit. */
+.collective-row {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 3rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.collective-card {
+  flex: 1 0 min(85%, 480px);
+  scroll-snap-align: start;
+}
+
+.collective-card a {
+  color: #333;
+  text-decoration: none;
+}
+
+.collective-card img {
+  display: block;
   width: 100%;
-}
-
-.track-item {
-  background: transparent;
-  overflow: hidden;
-  transition: transform 0.2s ease;
-}
-
-.track-item:hover {
-  transform: translateY(-2px);
-}
-
-.track-image-container {
-  position: relative;
   aspect-ratio: 16/9;
-  overflow: hidden;
-}
-
-.track-image-container img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
 }
 
-.track-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+.collective-card-info {
+  padding: 12px 0;
 }
 
-.track-image-container:hover .track-overlay {
-  opacity: 1;
+.collective-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+  line-height: 1.3;
 }
 
-.track-play-overlay {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 56px;
-  transition: transform 0.3s ease;
-  text-decoration: none;
-  line-height: 1;
+.collective-card-text {
+  display: none;
 }
 
-.track-play-overlay:hover {
-  transform: scale(1.1);
-  opacity: 0.9;
-}
-
-.track-info {
-  padding: 16px;
-  background-color: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(5px);
-}
-
-.track-info h3 {
-  margin: 0 0 8px 0;
-  font-size: 16px;
-  line-height: 1.2;
-}
-
-.track-details {
-  font-size: 14px;
-  color: #666;
+/* The showcases of a collective, on its card and on its page. */
+.showcase-list {
   margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(51, 51, 51, 0.25);
 }
 
-/* Responsive Design */
+.showcase-list li {
+  border-bottom: 1px solid rgba(51, 51, 51, 0.25);
+}
+
+.showcase-list a {
+  display: block;
+  padding: 10px 0;
+  color: #333;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+/* A single collective: image and text side by side, so the row looks complete. */
+@media (min-width: 769px) {
+  .collective-card:only-child {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 30px;
+  }
+
+  .collective-card:only-child .collective-card-info {
+    padding: 0;
+  }
+
+  .collective-card:only-child .collective-card-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+}
+
 @media (max-width: 1024px) {
   .archive-container {
     width: 95%;
     padding: 30px 15px;
-  }
-
-  .tracks-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
   }
 }
 
 @media (max-width: 768px) {
   .archive-container {
     width: 100%;
+    margin-top: 1.5rem; /* clears the navbar when it wraps to two rows */
     padding: 20px 10px;
   }
 
-  .tracks-grid {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  .archive-container h2 {
+    font-size: 1.3rem;
+  }
+
+  .collective-row {
     gap: 15px;
+    margin-bottom: 2rem;
   }
 
-  .track-info h3 {
-    font-size: 14px;
-  }
-
-  .track-details {
-    font-size: 12px;
-  }
-}
-
-@media (max-width: 480px) {
-  .tracks-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .track-info {
-    padding: 12px;
+  .collective-card:only-child {
+    flex-basis: 100%;
   }
 }

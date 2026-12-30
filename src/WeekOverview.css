@@ -27,7 +27,6 @@
   line-height: 1.4;
   text-align: center;
   color: #666;
-  text-decoration: none;
 }
 
 .week-day + .week-day {
@@ -38,11 +37,6 @@
   flex: 2; /* room for the names */
   color: #333;
   background-color: rgba(255, 255, 255, 0.45);
-  transition: background-color 0.2s ease;
-}
-
-.week-day.has-shows:hover {
-  background-color: rgba(255, 255, 255, 0.8);
 }
 
 .week-date strong {

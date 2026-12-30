@@ -35,8 +35,15 @@
 }
 
 @media (max-width: 768px) {
-  .marquee-container {
+  .marquee-container,
+  .marquee-loading {
     order: 3; /* on its own row, below the links */
+  }
+
+  /* As small as the marquee, or the header is a row taller while loading */
+  .marquee-loading {
+    flex: 1;
+    overflow: hidden;
   }
 
   .marquee-content {

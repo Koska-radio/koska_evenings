@@ -64,7 +64,7 @@ function ScheduleItem({
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`link-box link-${type}`}
+                className="link-box"
               >
                 <span className="link-icon">{LINK_ICONS[type]}</span>
                 <span className="link-label">{type}</span>

@@ -17,6 +17,13 @@ const dayHeaderFormat = new Intl.DateTimeFormat("en-GB", {
   month: "long",
 });
 
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIME_ZONE,
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
 const weekdayFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: TIME_ZONE,
   weekday: "short",
@@ -46,6 +53,18 @@ export function formatDayHeader(startAt) {
   const { weekday, day, month } = getParts(dayHeaderFormat, startAt);
   return `${weekday} ${day} ${month}`;
 }
+
+/** "21 November 2026" */
+export function formatDate(at) {
+  const { day, month, year } = getParts(dateFormat, at);
+  return `${day} ${month} ${year}`;
+}
+
+/** Two days like "2027-01-31" → "1 August – 31 December 2025", or one date. */
+export const formatPeriod = (from, to) =>
+  dateFormat.formatRange(
+    ...[from, to].map((day) => new Date(`${day}T12:00:00Z`)),
+  );
 
 /** "2026-11-21": the Brussels calendar day, for grouping shows. */
 export function brusselsDayKey(startAt) {

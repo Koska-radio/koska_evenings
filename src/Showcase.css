@@ -31,12 +31,6 @@
   font-size: 0.9rem;
   text-decoration: none;
   color: #333;
-  transition: all 0.2s ease;
-}
-
-.showcase-links a:hover {
-  background-color: #333;
-  color: white;
 }
 
 @media (max-width: 768px) {

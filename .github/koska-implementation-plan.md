@@ -13,11 +13,11 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | Phase | Status |
 |---|---|
 | 0, 1, 2, 4 | **Done and live** (PRs #5 and #6, merged into `NewPages`) |
-| 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
+| 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching yet; `getPastEvents` is no longer needed |
 | 3, 10 | **Code live 2026-12-30** (Step 2, PR #9): content file and page background. Content file and images in Cloudinary since 2026-12-30; the videos are still to do |
 | 8 | **Done and live 2026-12-30** (PR #7) |
-| 9 | **Built 2026-12-30** (Step 3, branch `ContentRefactor`), not live yet |
-| 6, 7 | To do with the rest of 5, Step 4 |
+| 9 | **Done and live 2026-12-30** (Step 3, PR #10) |
+| 6, 7 | **Built 2026-12-30** (Step 4, with the rest of 5), not live yet |
 
 ### Step 1: Player, now playing and RSVP removal (Phase 8). Done and live 2026-12-30
 
@@ -44,24 +44,43 @@ Goal: swap or add graphics and Home text **without a deploy**, then delete `publ
 - **D1 decided 2026-12-30:** the content file is `koska-content.json` in Cloudinary, edited by hand. The team is comfortable with JSON, so no CMS and no Netlify Blobs. **Live** since PR #9; editors use `.github/content-guide.md`.
 - **Measured 2026-12-30:** Cloudinary tells browsers to keep an image for **30 days**, so replacing a file under the same URL doesn't reach returning visitors. The content file therefore holds each graphic's **full URL including the version** (`v…`).
 - Cloudinary's servers also cache files for 30 days and ignore `?query` strings, but any version number in the path returns the newest file. The site uses one that changes every 5 minutes, so edits show within 5 minutes.
-- **Left to do:** **[HUMAN]** upload the two SYSTM videos; then delete `public/videos/`. The content file and all images are in Cloudinary since 2026-12-30, and `src/images/` is deleted (branch `ContentRefactor`).
+- **Left to do:** **[HUMAN]** upload the two SYSTM videos; then delete `public/videos/`. The content file and all images are in Cloudinary since 2026-12-30, and `src/images/` is deleted (PR #10).
 - First version of the content file: the two SYSTM videos (for the Archive), logo, offline image, footer image, an **optional** page background (none set = white page), and the showcase text on Home. Leave out `artists[]`: genres and artist links already come from tracks.
 - Validate the content file, and fall back safely if it's missing or broken.
 - **[HUMAN]** before starting: the Cloudinary URL of each file and what it's for; new Home text to replace SYSTM's. The original homepage video was 24 MB: aim for under 10 MB.
 
-### Step 3: SMS signup on Home (Phase 9)
+### Step 3: SMS signup (Phase 9). Done and live 2026-12-30
 
-Built 2026-12-30 as `SmsSignup`, in the footer under the image (owner request), so it shows on Home and Archive. No separate `SignupSlot`: there's only one form, so add a container if an email form ever comes. Texts can be changed through `sms` in the content file.
+Built as `SmsSignup`, in the footer under the image (owner request), so it shows on Home and Archive. No separate `SignupSlot`: there's only one form, so add a container if an email form ever comes. Texts can be changed through `sms` in the content file.
 
 **[HUMAN]** test signup with a real phone number.
 
-### Step 4: Archive and showcases (Phases 5 + 6 + 7)
+### Step 4: Archive and showcases (Phases 5 + 6 + 7). Built 2026-12-30 on `step-4-archive`, not live yet
 
-Goal: SYSTM gets its own page with its 10 published mixes, and new shows join the Archive after they air.
+Goal: each artist or collective gets its own page with its showcases (SYSTM first), and new shows join the Archive after they air.
 
-- Simplify: there are 19 tracks and one or two event windows, so a single `limit=200` request is enough (fail loudly if `x-total` is higher). Reuse `findTrack` from `src/lib/schedule.js`.
-- Until this ships, a mix appears in the Archive only once it's published in evenings.fm, and it appears straight away, so publish **after** the show has aired.
-- **[HUMAN]** SYSTM's text and dates.
+**Layout, decided by the owner 2026-12-30.** It replaces the page structure in the Phase 7 brief and in architecture §4.2 (no host sections; no search or filters for now).
+- **`/Archive`, top row: one panel per artist or collective**, the most recent first: large image, name, and its showcases as a clickable list ("showcase 01 - date"). The row looks complete with one panel, and scrolls sideways with many.
+- **`/Archive`, below: all past shows** in one grid, most recent first.
+- **`/Archive/<collective>`:** image, text, links, the same list, then the shows of each showcase under its own heading. A list item goes to `#showcase-01` on this page. Optional videos at the bottom.
+- **Cards** follow the layout of Kiosk Radio's [Library](https://www.kioskradio.com/library): large cover, title, host, small genre tags, no play count. Keep Koska's own look (pastel background, water glass, monospace). Show an air date only for shows that had a slot in the schedule.
+
+**Showcases, confirmed by the owner 2026-12-30**
+- **SYSTM showcase 01:** the 10 mixes already in the Archive. It took place on 1 January 2026 (`date`); the mixes were uploaded from August to December 2025, so `from` and `to` cover that period.
+- **SYSTM showcase 02:** Friday 1 January 2027 (final schedule since 2026-12-30). Its day goes in `koska-content.json`; don't hardcode dates or shows. The showcase text on Home is titled II.
+- **Image:** each collective has one large image, chosen in `koska-content.json` (a full Cloudinary URL, like the other graphics). SYSTM uses the blue waterfall with the SYSTM logo: `systm-1.jpg` in the owner's `~/Documents/koska-content/`, **[HUMAN]** still to upload.
+
+**Which shows appear, decided by the owner 2026-12-30** (replaces D8). Built in `src/lib/archive.js`:
+- **Appears when:** the mix is published in evenings **and** its first slot in the evenings schedule is over.
+- **Date of a show:** its latest finished slot (event matched to track with `findTrack`). Without a slot, the upload date. Newest first.
+- **Showcase:** a full-day stream with a `from` and `to` day in `koska-content.json` (`to` left out = one day). A show joins if it aired on one of those days. Showcases never overlap; a stream outside them is only in the main grid.
+- **Mixes uploaded before 2026-12-20** (`SCHEDULE_START`) aired before Koska used the schedule: they always keep their upload date, so a rerun never takes them out of SYSTM showcase 01.
+- Past events are public, so the browser uses `fetchEvents`: one request per 45 days since `SCHEDULE_START`. No `getPastEvents` function.
+
+**Build notes**
+
+- Simplify: there are 19 tracks, so `getTracks` makes a single `limit=200` request, and returns an error if `x-total` is higher. Netlify caches the answer for 5 minutes.
+- **[HUMAN]** Showcase 02's line in `koska-content.json`, and publishing its mixes after they've aired. Open questions: the checkpoint in `CLAUDE.md`.
 
 ### Working notes
 
@@ -106,7 +125,7 @@ Goal: SYSTM gets its own page with its 10 published mixes, and new shows join th
 | D5 | Answers to arch-doc §9 questions 1, 4, 5, 6 | Only you can answer these. Phase 0 answers 2 and 3. | Phases 5, 9 |
 | D6 | **Decided 2026-12-28.** SMS embed theme and variant? | **Light theme, iframe embed.** The owner chose light; the iframe follows the evenings guide §8 for SPAs. | Phase 9 |
 | D7 | Which tracks appear in "All mixes" when they match no aired event: `published === true` or `published !== false`? | **`=== true`**, as in the working tree. `published` = Explore, which the team already uses as its curation switch. Tracks with no `published` value stay hidden. | Phase 6 |
-| D8 | **Decided 2026-12-28.** What counts as "aired" (Phase 0 found only one past public event; the 2025 mixes exist only as tracks)? | **Hybrid cutoff.** `ARCHIVE_CUTOFF = 2026-12-28T00:00:00Z` (the first public event):<br>• a track created **before** the cutoff counts as aired if `published === true` (legacy archive);<br>• **from** the cutoff on, a show counts as aired only via an ended public event (`endAt < now`), and tracks are shown only through an aired event they match. | Phases 5–7 |
+| D8 | **Replaced 2026-12-30: published in evenings and its slot is over (see Step 4).** Original decision, 2026-12-28: What counts as "aired" (Phase 0 found only one past public event; the 2025 mixes exist only as tracks)? | **Hybrid cutoff.** `ARCHIVE_CUTOFF = 2026-12-28T00:00:00Z` (the first public event):<br>• a track created **before** the cutoff counts as aired if `published === true` (legacy archive);<br>• **from** the cutoff on, a show counts as aired only via an ended public event (`endAt < now`), and tracks are shown only through an aired event they match. | Phases 5–7 |
 | D9 | **Decided 2026-12-28.** Where does the host come from (`host` is null on every event and track)? | **Both.** Use `host` when set; otherwise take the text after the last `" w/ "` in the title. The title shown is then the part before it. | Phases 2, 4, 6, 7 |
 | D10 | **Decided 2026-12-28.** Where does an "All mixes" card link (track `url` is often `""` or an Instagram)? | **The evenings track page** `https://evenings.fm/koska-radio/tracks/<id>`. A non-empty track `url` that isn't that page is shown separately as an artist link. The owner confirmed the track page opens (2026-12-28). | Phase 7 |
 
@@ -370,6 +389,8 @@ Working rules:
 
 ## Phase 5 — Backend: `getTracks` pagination and `getPastEvents`
 
+> **Read first:** Step 4 replaces the "aired" rules and `getPastEvents` below.
+>
 > **Read first:** part of Step 4 in "Where we are and what's next". The field whitelist is done; full pagination isn't needed for 19 tracks.
 
 **Goal:** Server-side half of §4.2. Functions only, no UI changes.
@@ -410,6 +431,8 @@ Working rules:
 
 ## Phase 6 — Archive data layer (pure, tested)
 
+> **Read first:** Step 4 replaces the "aired" rules and `getPastEvents` below.
+>
 > **Read first:** part of Step 4 in "Where we are and what's next". Keep it as small as the data allows.
 
 **Goal:** All archive join/grouping logic as pure functions, before any UI. This is where the "aired only" hard requirement is enforced, so it gets the heaviest testing.
@@ -458,6 +481,8 @@ Working rules:
 
 ## Phase 7 — Archive UI: showcases, hosts, filters, `/Archive/:showcase`
 
+> **Read first:** Step 4 replaces the "aired" rules and `getPastEvents` below.
+>
 > **Read first:** part of Step 4 in "Where we are and what's next". The ▶ link to the evenings page (D10) is already done.
 
 **Goal:** UI half of §4.2 and the routes in §7. Replaces the hardcoded SYSTM block.

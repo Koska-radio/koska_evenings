@@ -1,0 +1,62 @@
+/* ==========================================
+   COLLECTIVE PAGE (layout and showcase list: Archive.css)
+   ========================================== */
+
+.collective-back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: #333;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.collective-panel {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 2rem;
+  align-items: start;
+  margin-bottom: 2rem;
+  padding: 2rem;
+  border: 1px solid rgba(51, 51, 51, 0.1);
+}
+
+.collective-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9; /* keeps its place while loading, for links to a showcase */
+  object-fit: cover;
+}
+
+.collective-panel .showcase {
+  margin-bottom: 1.5rem;
+}
+
+.showcase-section {
+  margin-bottom: 3rem;
+  scroll-margin-top: 6rem; /* clears the header */
+}
+
+.collective-videos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 2rem;
+}
+
+.collective-videos video {
+  max-width: 100%;
+  max-height: 70vh;
+}
+
+@media (max-width: 768px) {
+  .showcase-section {
+    scroll-margin-top: 8rem; /* the header can be two rows */
+  }
+
+  .collective-panel {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1rem;
+  }
+}
