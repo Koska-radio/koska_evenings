@@ -17,16 +17,17 @@ Update or replace this section at the end of each working session.
 - **Schedule:** week overview with show names, link to the same week on evenings, keyboard access, refresh every 5 minutes.
 - **Cleanup:** one job per component with its own stylesheet (map in §2), logic without React in `src/lib/`, `getTracks` simplified.
 
-**Built, not live yet: Step 4, Archive and showcases** (branch `step-4-archive`). `/Archive` has a panel per artist or collective, listing its showcases, above all past shows; `/Archive/<slug>` is one collective with the shows of each showcase. The rules are in "Step 4" at the top of the implementation plan. Without `collectives` in `koska-content.json`, the Archive shows only the past shows. SYSTM with showcase 01 is in the live content file since 2026-12-30.
+**Step 4, Archive and showcases: finished on branch `step-4-archive`, live once its pull request into `NewPages` is merged.** `/Archive` has a panel per artist or collective, listing its showcases, above all past shows; `/Archive/<slug>` is one collective with the shows of each showcase. The rules are in "Step 4" at the top of the implementation plan. Without `collectives` in `koska-content.json`, the Archive shows only the past shows. SYSTM with showcase 01 is in the live content file since 2026-12-30.
 
 **[HUMAN] to finish Step 4**
-- Add showcase 02 once its day is final. The current evenings schedule is a test run.
+- Showcase 02 is Friday 1 January 2027, 16:00–21:37 Brussels time, 7 shows back to back (final schedule, checked 2026-12-30). Add `{ "from": "2027-01-01" }` after showcase 01 in `koska-content.json`. It stays hidden until one of its mixes has aired and is published.
+- After the broadcast, publish the 7 mixes in evenings. They're all unpublished now, and the Archive only shows published ones.
 - Optional: the two SYSTM videos (`public/videos/`) in Cloudinary, for `videos` on SYSTM's page. Compress `DoomscrollShort.mp4` (24.9 MB) to under 10 MB first. Then delete `public/videos/` and its header rule in `netlify.toml`.
 
 **Not confirmed yet**
 - **[HUMAN]** SMS signup with a real phone number: does the "enter the code" step fit the 190 px form (`SmsSignup.css`)?
-- **[HUMAN]** Safari and real phones: the water effect while scrolling, and playback with the screen locked. The station was off air at the end of this session; Friday 1 January is the first chance to test the live player.
-- **[HUMAN]** Friday's times in evenings.fm (Brussels time): aidan mccaul has a 6-minute slot for a 36-minute mix, and jammy jams (16:00) starts during Free Sample (until 16:30). The site follows evenings by itself.
+- **[HUMAN]** Safari and real phones: the water effect while scrolling, and playback with the screen locked. The player hasn't been tested with a real broadcast yet; Friday 1 January is the first chance.
+- **[HUMAN]** Do scheduled shows really start by themselves? On 2026-12-30 a show was scheduled for 17:28 and evenings called it `running`, but at 17:31 the stream was still offline (404). Cause unknown. Test with a short show before Friday; evenings support: contact@evenings.email.
 
 **Good to know**
 - **Tests are not in git** (owner decision). They're in `src/tests/` on the owner's Mac only: 158, all passing. Recommended to the owner: put them back in git for contributors.

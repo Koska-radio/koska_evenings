@@ -67,7 +67,7 @@ Goal: each artist or collective gets its own page with its showcases (SYSTM firs
 
 **Showcases, confirmed by the owner 2026-12-30**
 - **SYSTM showcase 01:** the 10 mixes already in the Archive. It took place on 1 January 2026 (`date`); the mixes were uploaded from August to December 2025, so `from` and `to` cover that period.
-- **SYSTM showcase 02:** the shows now in the evenings schedule. That schedule is a test run and the owner will still change it, so don't hardcode its dates or shows. The showcase text on Home is titled II.
+- **SYSTM showcase 02:** Friday 1 January 2027 (final schedule since 2026-12-30). Its day goes in `koska-content.json`; don't hardcode dates or shows. The showcase text on Home is titled II.
 - **Image:** each collective has one large image, chosen in `koska-content.json` (a full Cloudinary URL, like the other graphics). SYSTM uses the blue waterfall with the SYSTM logo: `systm-1.jpg` in the owner's `~/Documents/koska-content/`, **[HUMAN]** still to upload.
 
 **Which shows appear, decided by the owner 2026-12-30** (replaces D8). Built in `src/lib/archive.js`:
@@ -80,7 +80,7 @@ Goal: each artist or collective gets its own page with its showcases (SYSTM firs
 **Build notes**
 
 - Simplify: there are 19 tracks, so `getTracks` makes a single `limit=200` request, and returns an error if `x-total` is higher. Netlify caches the answer for 5 minutes.
-- **[HUMAN]** SYSTM's text and the Cloudinary link of its image, and showcase 02's final day. Open questions: the checkpoint in `CLAUDE.md`.
+- **[HUMAN]** Showcase 02's line in `koska-content.json`, and publishing its mixes after they've aired. Open questions: the checkpoint in `CLAUDE.md`.
 
 ### Working notes
 
