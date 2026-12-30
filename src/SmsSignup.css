@@ -1,0 +1,29 @@
+/* ==========================================
+   SMS SIGNUP (in the footer, under the image)
+   The form itself is an evenings.fm iframe, styled through its address
+   ========================================== */
+
+.sms-signup {
+  width: 100%;
+  max-width: 420px;
+}
+
+.sms-signup h2 {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+/* An iframe can't grow with its content, so the height is fixed. */
+.sms-signup-form {
+  display: block;
+  width: 100%;
+  height: 190px;
+  border: 0;
+}
+
+@media (max-width: 480px) {
+  .sms-signup h2 {
+    font-size: 1.1rem;
+  }
+}

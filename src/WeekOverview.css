@@ -1,0 +1,111 @@
+/* ==========================================
+   WEEK OVERVIEW (top of the Schedule panel)
+   See-through, so the panel's water glass shows behind it
+   ========================================== */
+
+.week-overview {
+  margin-bottom: 24px;
+  color: #444;
+}
+
+.week-days {
+  display: flex;
+  border: 1px solid rgba(51, 51, 51, 0.1);
+}
+
+.week-day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 90px;
+  padding: 10px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  color: #666;
+  text-decoration: none;
+}
+
+.week-day + .week-day {
+  border-left: 1px solid rgba(51, 51, 51, 0.1);
+}
+
+.week-day.has-shows {
+  flex: 2; /* room for the names */
+  color: #333;
+  background-color: rgba(255, 255, 255, 0.45);
+  transition: background-color 0.2s ease;
+}
+
+.week-day.has-shows:hover {
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
+.week-date strong {
+  display: block;
+  font-size: 16px;
+  font-weight: normal;
+}
+
+.has-shows .week-date strong {
+  font-weight: bold;
+}
+
+.week-show {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.week-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 10px 0 0;
+  font-size: 11px;
+}
+
+.week-footer a {
+  color: #333;
+}
+
+/* Too narrow for seven columns: one row per day */
+@media (max-width: 768px) {
+  .week-days {
+    flex-direction: column;
+  }
+
+  .week-day,
+  .week-day.has-shows {
+    flex: none;
+    align-items: flex-start;
+    gap: 4px;
+    min-height: 0;
+    padding: 6px 10px 6px 76px; /* the date sits in this space */
+    position: relative;
+    text-align: left;
+  }
+
+  .week-day + .week-day {
+    border-left: none;
+    border-top: 1px solid rgba(51, 51, 51, 0.1);
+  }
+
+  .week-date {
+    position: absolute;
+    left: 10px;
+  }
+
+  .week-date strong {
+    display: inline;
+    font-size: inherit;
+  }
+
+  .week-day:not(.has-shows) {
+    min-height: 28px;
+  }
+}

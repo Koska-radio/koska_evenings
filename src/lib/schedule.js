@@ -4,12 +4,17 @@
 import {
   eventKey,
   normalizeEvent,
-  parseLink,
   parseTags,
   splitTitle,
   stripAudioExt,
 } from "./evenings";
-import { brusselsDayKey, formatDayHeader, formatTimeRange } from "./time";
+import { parseLink } from "./http";
+import {
+  brusselsDayKey,
+  formatDayHeader,
+  formatTimeRange,
+  nextDays,
+} from "./time";
 
 const matchTitle = (title) => stripAudioExt(title).toLowerCase();
 
@@ -69,3 +74,10 @@ export function buildSchedule(events, tracks, now = new Date()) {
   }
   return days;
 }
+
+/** The next 7 days, each with its shows from `schedule`. */
+export const buildWeek = (schedule, now = new Date()) =>
+  nextDays(7, now).map((weekDay) => ({
+    ...weekDay,
+    shows: schedule.find(({ day }) => day === weekDay.day)?.items ?? [],
+  }));

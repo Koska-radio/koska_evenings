@@ -6,7 +6,7 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 
 ---
 
-## Where we are and what's next (updated 2026-12-29)
+## Where we are and what's next (updated 2026-12-30)
 
 **This section sets the order of the remaining work and wins over the phase numbering and the original briefs below.** The owner's priority is the core: tracks and a schedule built from events. Keep every step small and don't over-engineer; use the briefs as reference, not as a checklist to complete.
 
@@ -14,9 +14,9 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 |---|---|
 | 0, 1, 2, 4 | **Done and live** (PRs #5 and #6, merged into `NewPages`) |
 | 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
-| 3, 10 | **Built** (Step 2, branch `cloudinary-content`): content file and page background. Waiting for uploads |
+| 3, 10 | **Code live 2026-12-30** (Step 2, PR #9): content file and page background. Content file and images in Cloudinary since 2026-12-30; the videos are still to do |
 | 8 | **Done and live 2026-12-30** (PR #7) |
-| 9 | To do, Step 3 |
+| 9 | **Built 2026-12-30** (Step 3, branch `ContentRefactor`), not live yet |
 | 6, 7 | To do with the rest of 5, Step 4 |
 
 ### Step 1: Player, now playing and RSVP removal (Phase 8). Done and live 2026-12-30
@@ -41,17 +41,19 @@ Goes first because it needs nothing from the owner and shows air on Friday 1 Jan
 
 Goal: swap or add graphics and Home text **without a deploy**, then delete `public/videos/` and `src/images/`. `public/index.html`, `manifest.json` and `meow.ico` stay.
 
-- **D1 decided 2026-12-30:** the content file is `koska-content.json` in Cloudinary, edited by hand. The team is comfortable with JSON, so no CMS and no Netlify Blobs. **Built** on branch `cloudinary-content`; editors use `.github/content-guide.md`.
+- **D1 decided 2026-12-30:** the content file is `koska-content.json` in Cloudinary, edited by hand. The team is comfortable with JSON, so no CMS and no Netlify Blobs. **Live** since PR #9; editors use `.github/content-guide.md`.
 - **Measured 2026-12-30:** Cloudinary tells browsers to keep an image for **30 days**, so replacing a file under the same URL doesn't reach returning visitors. The content file therefore holds each graphic's **full URL including the version** (`v…`).
 - Cloudinary's servers also cache files for 30 days and ignore `?query` strings, but any version number in the path returns the newest file. The site uses one that changes every 5 minutes, so edits show within 5 minutes.
-- **Left to do:** **[HUMAN]** upload `koska-content.json` and the three graphics; then delete `src/images/` and use the Cloudinary URLs as fallbacks.
+- **Left to do:** **[HUMAN]** upload the two SYSTM videos; then delete `public/videos/`. The content file and all images are in Cloudinary since 2026-12-30, and `src/images/` is deleted (branch `ContentRefactor`).
 - First version of the content file: the two SYSTM videos (for the Archive), logo, offline image, footer image, an **optional** page background (none set = white page), and the showcase text on Home. Leave out `artists[]`: genres and artist links already come from tracks.
 - Validate the content file, and fall back safely if it's missing or broken.
 - **[HUMAN]** before starting: the Cloudinary URL of each file and what it's for; new Home text to replace SYSTM's. The original homepage video was 24 MB: aim for under 10 MB.
 
 ### Step 3: SMS signup on Home (Phase 9)
 
-As in the brief. **[HUMAN]** test signup with a real phone number.
+Built 2026-12-30 as `SmsSignup`, in the footer under the image (owner request), so it shows on Home and Archive. No separate `SignupSlot`: there's only one form, so add a container if an email form ever comes. Texts can be changed through `sms` in the content file.
+
+**[HUMAN]** test signup with a real phone number.
 
 ### Step 4: Archive and showcases (Phases 5 + 6 + 7)
 
@@ -463,7 +465,7 @@ Working rules:
 **Prerequisites:** Phase 6.
 
 **Steps**
-1. Data hook `useArchiveData()`: fetches `getPastEvents`, `getTracks` (through the existing `getAllTracks`) and `getContent` in parallel, then runs the Phase 6 functions. Each source fails independently: if past events fail, still show All mixes exactly as today.
+1. Data hook `useArchiveData()`: fetches `getPastEvents`, `getTracks` (through `fetchTracks` in `src/lib/tracks.js`) and `getContent` in parallel, then runs the Phase 6 functions. Each source fails independently: if past events fail, still show All mixes exactly as today.
 2. `/Archive` page structure, top to bottom:
    1. **Showcases** (newest first): card with name, collective, date range, hero image (Cloudinary ID → URL helper; fall back to no image until Phase 10), link to `/Archive/<slug>`.
    2. **Hosts**: list of hosts, each expandable to show their aired shows + mixes and social links (or anchor-linked sections, at the agent's choice; justify it).

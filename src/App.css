@@ -1,13 +1,12 @@
 /* ==========================================
-   APP-LEVEL STYLES
-   Global Navigation, Layout, Shared Components
+   APP LAYOUT
    ========================================== */
 
-/* Z-index hierarchy:
- * 1000: .navbar - Top navigation bar
- * 10: .koska-logo - Navbar logo
- * 1: .main-container - Main content wrapper
- * -1: .page-background - Page background
+/* Layers, from top to bottom:
+ *   1000  .navbar
+ *      2  .home-container
+ *      1  .archive-page, .footer-container
+ *     -1  .page-background
  */
 
 /* Page background (image set in App.jsx from the site content). A fixed layer,
@@ -31,202 +30,13 @@
   flex-direction: column;
 }
 
-/* ==========================================
-   MAIN LAYOUT CONTAINERS
-   ========================================== */
-
-.main-container {
-  position: relative;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  z-index: 1;
-}
-
 .main-content {
   flex: 1;
   padding: 2rem;
   margin-top: 3rem; /* Matches the navbar height */
 }
 
-/* ==========================================
-   NAVIGATION BAR
-   ========================================== */
-
-.navbar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.5rem 2rem 0.5rem 5rem;
-  color: #222;
-  gap: 2rem;
-  width: 100%;
-  height: 3rem;
-  box-sizing: border-box;
-
-  /* Fixed positioning */
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  border-bottom: 1px solid rgba(51, 51, 51, 0.1);
-}
-
-.navbar-logo {
-  position: absolute;
-  left: 1rem;
-  display: flex;
-  align-items: center;
-}
-
-.navbar-logo img {
-  height: 2rem;
-  width: auto;
-  transition: opacity 0.2s ease;
-}
-
-.navbar-logo:hover img {
-  opacity: 0.8;
-}
-
-/* Plain navbar logo image used by App.jsx (restored from the live NewPages
-   version; the 2026-11-15 cleanup had removed it as dead CSS). */
-.koska-logo {
-  width: auto;
-  height: 2rem;
-  margin: 0;
-  z-index: 10;
-}
-
-.nav-links {
-  display: flex;
-  gap: 1.5rem;
-  align-items: center;
-}
-
-.nav-links a {
-  color: #222;
-  text-decoration: none;
-  padding: 0.3rem 0.8rem;
-  transition: all 0.2s ease;
-  font-size: 0.9rem;
-  position: relative;
-  top: 0;
-}
-
-.nav-links a:hover {
-  background-color: rgba(51, 51, 51, 0.08);
-  top: 1px;
-}
-
-.nav-links a.active {
-  background-color: rgba(51, 51, 51, 0.12);
-  top: 1px;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-/* ==========================================
-   PLAY BUTTON
-   ========================================== */
-
-.play-button {
-  font-size: 20px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: #333;
-  cursor: pointer;
-  width: 2.5rem;
-  height: 2.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  margin: 0 0.8rem;
-}
-
-.play-button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.play-button:hover:enabled {
-  transform: scale(1.1);
-  opacity: 0.9;
-}
-
-.play-button:active:enabled {
-  transform: scale(0.95);
-}
-
-/* ==========================================
-   LOADING SPINNER
-   ========================================== */
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.loading-circle {
-  border: 2px solid rgba(0, 0, 0, 0.1);
-  border-top: 2px solid currentColor; /* visible on the navbar and on white */
-  border-radius: 50%;
-  width: 20px;
-  height: 20px;
-  animation: spin 1s linear infinite;
-  margin: auto;
-}
-
-/* ==========================================
-   MOBILE RESPONSIVE
-   ========================================== */
-
 @media (max-width: 768px) {
-  .navbar {
-    padding: 0.5rem 1rem 0.5rem 4rem;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    height: auto;
-    min-height: 3rem;
-  }
-
-  .navbar-logo {
-    left: 0.5rem;
-  }
-
-  .navbar-logo img {
-    height: 1.8rem;
-  }
-  
-  .nav-links {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    justify-content: center;
-  }
-
-  .nav-links a {
-    font-size: 0.85rem;
-    padding: 0.25rem 0.6rem;
-  }
-  
-  .marquee-container {
-    width: 100%;
-    order: 3;
-  }
-
-  .play-button {
-    font-size: 24px;
-    width: 3rem;
-    height: 3rem;
-    margin: 0 0.5rem;
-  }
-
   .main-content {
     padding: 1rem;
     margin-top: 4rem;
@@ -234,31 +44,6 @@
 }
 
 @media (max-width: 480px) {
-  .navbar {
-    padding: 0.4rem 0.5rem 0.4rem 3.5rem;
-    gap: 0.5rem;
-  }
-
-  .navbar-logo {
-    left: 0.3rem;
-  }
-
-  .navbar-logo img {
-    height: 1.5rem;
-  }
-
-  .nav-links a {
-    font-size: 0.8rem;
-    padding: 0.2rem 0.5rem;
-  }
-
-  .play-button {
-    font-size: 22px;
-    width: 2.8rem;
-    height: 2.8rem;
-    margin: 0 0.3rem;
-  }
-
   .main-content {
     padding: 0.5rem;
   }

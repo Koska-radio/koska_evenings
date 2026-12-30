@@ -1,5 +1,5 @@
 import React from "react";
-import "./App.css";
+import "./PlayButton.css";
 import { useNowPlaying } from "./NowPlayingProvider";
 import { usePlayer } from "./PlayerProvider";
 
@@ -33,7 +33,7 @@ function PlayButton({ className = "" }) {
       {stopped && "▶"}
       {status === "playing" && "■"}
       {(status === "loading" || status === "reconnecting") && (
-        <div className="loading-circle"></div>
+        <div className="loading-circle" />
       )}
     </button>
   );

@@ -53,8 +53,10 @@
   flex: 1;
   box-sizing: border-box;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 1.5rem;
   padding: 1rem;
 }
 

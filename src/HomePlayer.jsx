@@ -1,21 +1,17 @@
 import React from "react";
 import "./HomePlayer.css";
 import { useContent } from "./ContentProvider";
-import { DEFAULT_CONTENT, resized } from "./lib/content";
-import ListenerBadge from "./ListenerBadge";
+import { resized } from "./lib/content";
+import { STATION_PAGE } from "./lib/evenings";
 import { useNowPlaying } from "./NowPlayingProvider";
 import PlayButton from "./PlayButton";
 import { usePlayer } from "./PlayerProvider";
-
-const STATION_PAGE = "https://evenings.fm/koska-radio";
 
 /** The cover, which opens the station's own player on evenings.fm. */
 function Cover() {
   const { online, image, loading } = useNowPlaying();
   const { offAirCover, loading: contentLoading } = useContent();
   const showCover = online && image;
-  // Only the built-in off-air picture is made to be shown inverted.
-  const isBuiltIn = !showCover && offAirCover === DEFAULT_CONTENT.offAirCover;
 
   return (
     <a
@@ -26,11 +22,7 @@ function Cover() {
     >
       <div className="home-player-image">
         {!loading && (showCover || !contentLoading) && (
-          <img
-            src={showCover ? image : resized(offAirCover, 720)}
-            alt=""
-            className={isBuiltIn ? "offline-image" : ""}
-          />
+          <img src={showCover ? image : resized(offAirCover, 720)} alt="" />
         )}
       </div>
       <span className="home-player-link">Listen on Evenings ↗</span>
@@ -40,7 +32,8 @@ function Cover() {
 
 /** Everything about what's on air, in one panel: cover, player, tracklist. */
 function HomePlayer() {
-  const { online, name, host, description, loading, error } = useNowPlaying();
+  const { online, name, host, description, listeners, loading, error } =
+    useNowPlaying();
   const { status } = usePlayer();
 
   let title = "Off air";
@@ -62,7 +55,9 @@ function HomePlayer() {
             {online && status !== "reconnecting" && (
               <>
                 {host && <p className="home-player-host">w/ {host}</p>}
-                <ListenerBadge />
+                {listeners > 0 && (
+                  <span className="listener-badge">{listeners} listening</span>
+                )}
               </>
             )}
           </div>
