@@ -1,4 +1,4 @@
-# Editing the site's graphics and Home text
+# Editing the site's graphics, Home text and Archive
 
 Everything here changes **without a deploy**. Shows, mixes, covers and tracklists are not here: edit those in evenings.fm.
 
@@ -37,7 +37,21 @@ Keep a copy of the last working version.
     "title": "Koska Radio presents ...",
     "text": ["First paragraph.", "Second paragraph."],
     "links": [{ "label": "instagram", "url": "https://www.instagram.com/..." }]
-  }
+  },
+  "collectives": [
+    {
+      "slug": "systm",
+      "name": "SYSTM",
+      "image": "https://res.cloudinary.com/.../v123/systm-1.jpg",
+      "text": ["First paragraph.", "Second paragraph."],
+      "links": [{ "label": "instagram", "url": "https://www.instagram.com/..." }],
+      "videos": ["https://res.cloudinary.com/.../v123/video.mp4"],
+      "showcases": [
+        { "from": "2025-08-01", "to": "2025-12-31", "date": "1 January 2026" },
+        { "from": "2027-01-31" }
+      ]
+    }
+  ]
 }
 ```
 
@@ -49,8 +63,28 @@ Keep a copy of the last working version.
 | `aboutImage` | Next to "About Us" | |
 | `sms` | Texts of the SMS signup in the footer (Home and Archive). At most 80, 200 and 30 characters. Keep "at most one text a day" and "Reply S to stop" in the description | `null` hides the signup |
 | `showcase` | Text under the player on Home | `null` hides it |
+| `collectives` | The artists and collectives in the Archive, with their showcases (see below) | `[]` shows only the past shows |
 
 Leave a field out to use the site's standard version. The showcase has none: without it, or with a mistake in its `title` or `text`, that section is hidden.
+
+## Add a showcase to the Archive
+
+**The artist or collective is already there:** add one line at the end of its `showcases`, for example `{ "from": "2027-01-31" }`. The site numbers them in the order of the list: showcase 01, showcase 02 and so on.
+
+- **`from`** and **`to`**: the first and last day (Brussels time). For one day, leave `to` out. If the showcase runs past midnight, set `to` to the next day.
+- **`date`** (optional): the date visitors see, if it should differ from the days above.
+
+**A new artist or collective:** add a block to `collectives`.
+
+- **`slug`**: the page address, so `systm` gives `/Archive/systm`. Small letters, numbers and dashes. Don't change it later, or shared links break.
+- **`image`**: one large landscape image (16:9, about 1920 × 1080).
+- **`text`**, **`links`** and **`videos`** are optional.
+
+The shows join by themselves: **every show that starts on those days, once its slot is over and you've published its mix in evenings.** A showcase appears in the Archive with its first show. A show on any other day appears only under "Past shows".
+
+Keep a mix's title or cover the same as its show in the evenings schedule. That's how the site knows when it aired.
+
+A showcase or collective with a mistake is left out; the others still show.
 
 ## If something goes wrong
 

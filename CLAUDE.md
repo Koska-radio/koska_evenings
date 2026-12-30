@@ -1,7 +1,7 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-30** (Steps 1, 2 and 3 are live; Step 4 is next). The evenings.fm
+Last verified against the code on **2026-12-30** (Steps 1, 2 and 3 are live; Step 4 is built). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
 
 ---
@@ -17,12 +17,11 @@ Update or replace this section at the end of each working session.
 - **Schedule:** week overview with show names, link to the same week on evenings, keyboard access, refresh every 5 minutes.
 - **Cleanup:** one job per component with its own stylesheet (map in §2), logic without React in `src/lib/`, `getTracks` simplified.
 
-**Next: Step 4, Archive and showcases** (phases 5, 6 and 7 in the plan; "Phase 4" there is the Schedule, which is done). Branch: `step-4-archive`, made from `NewPages` after PR #10. Goal: SYSTM gets its own page with its mixes and videos, and new shows join the Archive after they air. Read "Step 4" at the top of the implementation plan, and rule D8.
+**Built, not live yet: Step 4, Archive and showcases** (branch `step-4-archive`). `/Archive` has a panel per artist or collective, listing its showcases, above all past shows; `/Archive/<slug>` is one collective with the shows of each showcase. The rules are in "Step 4" at the top of the implementation plan. Without `collectives` in `koska-content.json`, the Archive shows only the past shows. SYSTM with showcase 01 is in the live content file since 2026-12-30.
 
-**Ask the owner before building Step 4**
-- SYSTM's text and dates. The Home title is now "KR presents SYSTM showcase II": are I and II separate showcases, and which mixes belong to which?
-- Where showcase pages get their text and videos. Suggestion: a `showcases` list in `koska-content.json`, checked in `lib/content.js` like the other fields.
-- Cloudinary links of the two SYSTM videos (`public/videos/`). Compress `DoomscrollShort.mp4` (24.9 MB) to under 10 MB first. Once they're used, delete `public/videos/` and its header rule in `netlify.toml`.
+**[HUMAN] to finish Step 4**
+- Add showcase 02 once its day is final. The current evenings schedule is a test run.
+- Optional: the two SYSTM videos (`public/videos/`) in Cloudinary, for `videos` on SYSTM's page. Compress `DoomscrollShort.mp4` (24.9 MB) to under 10 MB first. Then delete `public/videos/` and its header rule in `netlify.toml`.
 
 **Not confirmed yet**
 - **[HUMAN]** SMS signup with a real phone number: does the "enter the code" step fit the 190 px form (`SmsSignup.css`)?
@@ -30,10 +29,10 @@ Update or replace this section at the end of each working session.
 - **[HUMAN]** Friday's times in evenings.fm (Brussels time): aidan mccaul has a 6-minute slot for a 36-minute mix, and jammy jams (16:00) starts during Free Sample (until 16:30). The site follows evenings by itself.
 
 **Good to know**
-- **Tests are not in git** (owner decision). They're in `src/tests/` on the owner's Mac only: 126, all passing. Recommended to the owner: put them back in git for contributors.
+- **Tests are not in git** (owner decision). They're in `src/tests/` on the owner's Mac only: 158, all passing. Recommended to the owner: put them back in git for contributors.
 - **Netlify fails the build on any lint warning.** Check with `CI=true npm run build`.
 - **PRs go into `NewPages`.** GitHub suggests `main` by default, which is how PR #8 got merged there (harmless).
-- `formatDuration` in `lib/time.js` isn't used yet; the Archive needs it.
+- `formatDuration` in `lib/time.js` isn't used yet: the Archive cards show no duration.
 - evenings' signup form logs a React error #418 from inside its iframe. It's harmless and not ours.
 - `netlify dev` can show an old local build, because `bundle.js` gets a one-year cache. Hard-refresh with Cmd+Shift+R.
 - `.vscode/` and `deno.lock` are untracked; leave them alone.
@@ -137,7 +136,11 @@ npm run format                   # prettier --write .
 │   ├── Schedule.jsx               # upcoming shows from evenings
 │   ├── WeekOverview.jsx           # next 7 days above the list, link to the same week on evenings
 │   ├── ScheduleItem.jsx           # one expandable show (styles: Schedule.css)
-│   ├── Archive.jsx                # "All mixes" grid
+│   ├── Archive.jsx                # row of collectives, then all past shows
+│   ├── CollectivePage.jsx         # /Archive/<slug>: one collective and its shows per showcase
+│   ├── ShowcaseList.jsx           # a collective's showcases as links (styles: Archive.css)
+│   ├── ShowGrid.jsx               # the grid of show cards (both pages)
+│   ├── useShows.js                # loads the Archive's shows
 │   ├── Footer.jsx                 # "About Us" copy, image, SmsSignup
 │   ├── SmsSignup.jsx              # evenings' SMS form (iframe)
 │   ├── NowPlayingProvider.jsx     # the only stream poll (15s, paused while hidden), useNowPlaying()
@@ -148,7 +151,8 @@ npm run format                   # prettier --write .
 │   ├── lib/                       # logic without React
 │   │   ├── http.js                # fetchJson, parseLink
 │   │   ├── evenings.js            # evenings client (stream, events) + event/title/tag helpers
-│   │   ├── tracks.js              # tracks via our getTracks function, and the Archive's mixes
+│   │   ├── tracks.js              # tracks via our getTracks function
+│   │   ├── archive.js             # which mixes are in the Archive, their date and showcase
 │   │   ├── content.js             # content file: address, field checks, fallbacks, image sizes
 │   │   ├── player.js              # audio connection + reconnect logic
 │   │   ├── schedule.js            # events + tracks -> Schedule rows
@@ -198,7 +202,7 @@ Browser ──(no auth)──────────────► api.evening
    ├──► res.cloudinary.com/br85x1f8 …/koska-content.json   (ContentProvider, once per page load)
    │
    └──► /.netlify/functions/getTracks ──(Bearer key)──► api.evenings.co/v1/tracks/
-          (first page only = max 100 tracks, no caching)
+          (limit 200, cached by Netlify for 5 min)
 ```
 
 ### 3.2 Routes (`src/App.jsx`)
@@ -208,7 +212,8 @@ Browser ──(no auth)──────────────► api.evening
 | `/` | `Home` → `HomePlayer`, `Showcase`, `Footer` | `useNowPlaying()`, `useContent()` |
 | `/Schedule` | `Schedule` → `ScheduleItem` list | Events API, plus `getTracks` for genres and artist links |
 | `/Gallery` | Redirects to `/Schedule` (client-side, and 301 in `netlify.toml`) | |
-| `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
+| `/Archive` | `Archive` → collectives, `ShowGrid`, `Footer` | `getTracks`, Events API, `useContent()` |
+| `/Archive/:slug` | `CollectivePage` → `ShowcaseText`, `ShowcaseList`, `ShowGrid`, `Footer` | Same |
 
 The navbar (all pages) contains: logo (from the content file, as a plain `img.koska-logo`, not a link), NavLinks Home/Schedule/Archive, `PlayButton`,
 `Marquee`. The page background is a pastel image from Cloudinary, set through the content file. Route paths are
@@ -227,9 +232,12 @@ The navbar (all pages) contains: logo (from the content file, as a plain `img.ko
 | `Schedule` | Shows that haven't ended, grouped by Brussels day. Matches each event to its track (`findTrack`: same image, else same title) for genres and the artist link | Fetches the raw `getTracks` list because upcoming shows' tracks are unpublished. A track failure only hides genres and artist links. Live shows have no track. Marks the running show "ON AIR" while the station is online. Reloads the events every 5 min; a failed reload keeps the list |
 | `WeekOverview` | The next 7 Brussels days with their show names (columns, or rows on phones). A day with shows jumps to it in the list | Links to the same 7 days on evenings: `evenings.fm/koska-radio/schedule?week=<today>`. **Not `/calendar`**: that's the station's own dashboard and asks visitors to log in |
 | `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; the header is a button that opens the details | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website, default `→` |
-| `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to the mix's evenings page) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
-| `lib/tracks.js` | `fetchTracks` returns the function's raw list (Schedule and Archive). `toMixes` keeps `published !== false` and maps to the Archive's `{id,title,listens,cover,link}`; `link` is always `https://evenings.fm/koska-radio/tracks/<id>` (D10; `url` is often an Instagram) | Function returns whitelisted fields only |
-| `ContentProvider` + `lib/content.js` | Fetches `koska-content.json` from Cloudinary once per page load: `background, logo, offAirCover, aboutImage, sms{heading,description,button}, showcase{title,text[],links[]}` | Each field is checked separately and falls back to `DEFAULT_CONTENT` (Cloudinary URLs; no showcase, so a broken one is hidden). The version number in the address changes every 5 min, because Cloudinary's CDN caches for 30 days and ignores query strings. Wait for `loading` before showing content. After 4 s the built-in content is used |
+| `Archive` | Row of collective cards (most recent first, only those with a show; scrolls sideways when full) with their `ShowcaseList`, then `ShowGrid` with all past shows | One card alone gets image and text side by side |
+| `CollectivePage` | Image, text, links and showcase list, then a `ShowGrid` per showcase, then optional videos | Scrolls to `#showcase-01` itself once the shows are loaded (the router doesn't). Unknown slug: "We couldn't find this page" |
+| `ShowGrid` | Cards: cover, air date (only if it had a slot), title, host, genres. The whole card links to the mix's evenings page (D10) | Also shows the loading, empty and error messages |
+| `lib/archive.js` | `fetchShows` loads tracks and events, `buildShows` applies the Archive rule, `withShows` gives each collective's showcases their shows and drops empty ones | If events or tracks fail, the whole list fails: otherwise a mix that hasn't aired could show |
+| `lib/tracks.js` | `fetchTracks` returns the function's raw list (Schedule and Archive), unpublished tracks included | Function returns whitelisted fields only |
+| `ContentProvider` + `lib/content.js` | Fetches `koska-content.json` from Cloudinary once per page load: `background, logo, offAirCover, aboutImage, sms{heading,description,button}, showcase{title,text[],links[]}, collectives[]{slug,name,image,text[],links[],videos[],showcases[]{from,to,date}}` | Each field is checked separately and falls back to `DEFAULT_CONTENT` (Cloudinary URLs; no showcase, so a broken one is hidden). The version number in the address changes every 5 min, because Cloudinary's CDN caches for 30 days and ignores query strings. Wait for `loading` before showing content. After 4 s the built-in content is used |
 | `SmsSignup` | In the footer, under the image, so on Home and Archive. Heading plus evenings' signup form in an iframe, styled through its URL parameters. Texts come from `sms{heading,description,button}` in the content file | `sms: null` hides it. The iframe can't grow with its content, so its height is fixed |
 | `Showcase` | Showcase text and links from the content file, below the player in the Home panel | `showcase: null` hides it |
 | `Footer` | Static "About Us" copy + `aboutImage` from the content file | |
@@ -241,7 +249,7 @@ The navbar (all pages) contains: logo (from the content file, as a plain `img.ko
   `/static/*`, `/videos/*`, `/*.js`, `/*.css`, `/*.woff2`; `index.html` no-cache. SPA catch-all redirect.
 - **`netlify/functions/getTracks.js`** is Lambda-style (`exports.handler`), uses `axios`.
   It reads `EVENINGS_API_KEY` and calls `GET https://api.evenings.co/v1/tracks` once. It returns a flat array with **only the `PUBLIC_FIELDS`** (no audio file URLs),
-  or `502` with a JSON error on any upstream failure. It sets **no cache headers**.
+  or `502` with a JSON error on any upstream failure. It asks for 200 tracks and returns `502` if the station has more. Netlify's CDN caches a good answer for 5 minutes.
 - Env vars must have the **Functions** scope in the Netlify UI. Vars in `netlify.toml` are not visible to functions.
 - Open question (arch §9 Q5): legacy vs credit-based Netlify free plan. On the credit plan, every production deploy costs credits and overage **pauses the site**.
 
@@ -251,8 +259,8 @@ The navbar (all pages) contains: logo (from the content file, as a plain `img.ko
   scoping**, so class names collide across files. Grep before adding a class name.
 - Visual language: light theme (greys `#333/#444/#666/#888`),
   monospace type (`"Space Mono"` declared but **never loaded**, so the browser's monospace font is used;
-  `'Courier New'` for schedule details), "water glass" on the header, Home panel, Schedule list and footer (one shared rule in `index.css`: nearly clear, saturated backdrop, drifting light, still under `prefers-reduced-motion`),
-  platform hover colours (SoundCloud `#ff5500`, Instagram `#e4405f`, Spotify `#1db954`).
+  `'Courier New'` for schedule details), "water glass" on the header, Home panel, collective page panel, Schedule list and footer (one shared rule in `index.css`: nearly clear, saturated backdrop, drifting light, still under `prefers-reduced-motion`),
+  one hover effect for everything clickable (a slight fade, in `index.css`; don't add others per component).
 - Breakpoints used everywhere: `1024px`, `768px`, `480px`. Check new UI at 375 px.
 - `App.css` documents the z-index stack: navbar 1000, logos 10, main 1, page background -1.
 
@@ -343,9 +351,9 @@ any evenings integration. This section is a short summary plus Koska-specific no
 - **evenings.fm** is the source of truth for shows (events), mixes (tracks), hosts, descriptions, cover art, listeners and SMS.
 - **Content store (superseded by D1, 2026-12-30: `koska-content.json` in Cloudinary, see §3.3):** one JSON document (`showcases[]`, `artists[]`, `site`) in **Netlify Blobs** (store `content`, key `site.json`), served by a cached `getContent` function. Join key: `artists[].host` **must exactly match** the evenings `host` string. May later move to Sanity with the same contract.
 - **Cloudinary** (free plan) serves all site media by public ID, fed from a Google Drive `Website/` folder.
-- **Functions:** `getTracks` (paginated, CDN-cached), `getPastEvents` (45-day windows back to the first show, cached), `getContent`.
+- **Functions:** `getTracks` only (CDN-cached).
 - **Routes:** `/` (hero, now playing, setlist, SMS signup) · `/Schedule` (upcoming events) · `/Gallery` → 301 to `/Schedule` · `/Archive` (showcases, hosts, all mixes) · `/Archive/:showcase`.
-- **Hard requirement:** the Archive shows **only shows that have aired** (`endAt < now`, enforced by an `isAired` guard inside the data layer). Tracks only *enrich* aired events; unmatched published tracks stay in "All mixes".
+- **Archive rule (owner, 2026-12-30):** a mix appears once it's published in evenings and its first slot is over. See "Step 4" in the plan.
 - **Now playing:** one `NowPlayingProvider` polls every 15 s, pauses while the tab is hidden, and feeds HomePlayer (cover, tracklist, listener count), Marquee and PlayButton.
 
 ### Phase map (`.github/koska-implementation-plan.md`)
@@ -357,8 +365,8 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests). **Done 2026-12-29** | 1 |
 | 3 | Content file `koska-content.json` in Cloudinary, read directly by the browser (no function). **Code live 2026-12-30** (PR #9); file uploaded and in use since 2026-12-30 | 1 |
 | 4 | Schedule tab replaces Gallery. **Done 2026-12-29** | 0, 2, 3 |
-| 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks` pagination + `getPastEvents` | 0, 1 |
-| 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
+| 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks`: `limit=200` and caching | 0, 1 |
+| 6 | `src/lib/archive.js`: pure sorting and grouping by showcase | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
 | 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done and live 2026-12-30** (PR #7) | 2 (4 for highlight) |
 | 9 | **Step 3.** SMS signup in the footer. **Done and live 2026-12-30** (PR #10) | 1 |
@@ -384,7 +392,6 @@ Check that the relevant ones are settled before starting a phase that depends on
 |---|---|---|---|
 | `REACT_APP_API_KEY`, `REACT_APP_API_URL` | Delete them if they're still in Netlify or `.env` | old names | **No longer read by any code** (since 2026-12-30) |
 | `EVENINGS_API_KEY` | Netlify (Functions scope, secret), `.env` | evenings API key | In use since 2026-12-29. Changing it in Netlify needs a redeploy. The only variable the site needs |
-| `FIRST_SHOW_DATE` | Netlify | lower bound for `getPastEvents` | Phase 5. **`2026-12-28`** (first public event, Phase 0) |
 | `REACT_APP_CLOUDINARY_CLOUD_NAME` | Netlify (Builds) | Cloudinary delivery URLs | Phase 10. Public, not a secret |
 
 There is no `.env.example`. Never print, log, echo or
@@ -404,7 +411,7 @@ commit `.env` contents. To check whether a value leaked, compare counts (`grep -
 ### 8.2 Plan vs code
 
 - `netlify.toml` keeps `SECRETS_SCAN_OMIT_KEYS = "REACT_APP_API_URL"` on purpose: the API base URL is hardcoded in `src/` components, and without it Netlify's secrets scanner fails the build.
-- Published-track rule (D7): the committed code uses `published !== false`. Phase 0 found `published` is always a boolean, so `!== false` and `=== true` behave the same today. Phase 6 uses `=== true`, together with the D8 cutoff.
+- Published-track rule (D7): `published === true` (since Step 4).
 
 ### 8.3 API alignment (resolved 2026-12-28) and what's still open
 
@@ -445,15 +452,12 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 - `streamUrl` is present even offline and equals the hardcoded URL.
 
 **Owner decisions taken from these facts** (details in the plan's decision table):
-- **D8:** hybrid archive cutoff at 2026-12-28. Older published tracks are the legacy archive; from then on, only ended public events.
+- **D8 (replaced 2026-12-30):** published in evenings and its slot is over, see "Step 4" in the plan.
 - **D9:** host = `host`, else the text after `" w/ "` in the title.
 - **D10:** All-mixes cards link to the evenings track page; a track's `url` is shown as an artist link.
 
-`getPastEvents` needs one or two windows today. It reaches the 10 s / 7-window limit around **Nov 2027**.
-
 ### 8.4 Existing bugs and tech debt (don't fix outside the relevant phase)
 
-- Archive cards show no duration (Phase 7 adds a formatted one).
 - "Space Mono" is never loaded (no `@font-face` or Google Fonts link).
 - Node version not pinned for Netlify builds.
 

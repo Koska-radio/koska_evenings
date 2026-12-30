@@ -1,63 +1,56 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { Link } from "react-router-dom";
 import "./Archive.css";
+import { useContent } from "./ContentProvider";
 import Footer from "./Footer";
-import { fetchTracks, toMixes } from "./lib/tracks";
+import { withShows } from "./lib/archive";
+import { resized } from "./lib/content";
+import ShowcaseList from "./ShowcaseList";
+import ShowGrid from "./ShowGrid";
+import { useShows } from "./useShows";
 
-function MixCard({ title, listens, cover, link }) {
+function CollectiveCard({ slug, name, image, text, showcases }) {
+  const page = `/Archive/${slug}`;
   return (
-    <div className="track-item">
-      <div className="track-image-container">
-        <img src={cover} alt={title} loading="lazy" />
-        <div className="track-overlay">
-          <a
-            href={link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="track-play-overlay"
-          >
-            ▶
-          </a>
-        </div>
+    <article className="collective-card">
+      <Link to={page} aria-hidden="true" tabIndex={-1}>
+        <img src={resized(image, 1600)} alt="" />
+      </Link>
+      <div className="collective-card-info">
+        <h3>
+          <Link to={page}>{name}</Link>
+        </h3>
+        {text[0] && <p className="collective-card-text">{text[0]}</p>}
+        <ShowcaseList slug={slug} showcases={showcases} />
       </div>
-      <div className="track-info">
-        <h3>{title}</h3>
-        <p className="track-details">{listens} plays</p>
-      </div>
-    </div>
+    </article>
   );
 }
 
+/** A row of collectives with their showcases, then every past show. */
 function Archive() {
-  const [mixes, setMixes] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    fetchTracks(signal)
-      .then((tracks) => setMixes(toMixes(tracks)))
-      .catch((err) => {
-        if (signal.aborted) return;
-        console.error("Error fetching tracks:", err);
-        setFailed(true);
-      });
-
-    return () => controller.abort();
-  }, []);
+  const { shows, failed } = useShows();
+  const content = useContent();
+  const collectives =
+    content.loading || !shows ? [] : withShows(content.collectives, shows);
 
   return (
     <div className="archive-page">
       <div className="archive-container">
-        {failed && <p>Error: Failed to load tracks</p>}
-        {!failed && !mixes && <p>Loading tracks...</p>}
-        {mixes && (
-          <div className="tracks-grid">
-            {mixes.map(({ id, ...mix }) => (
-              <MixCard key={id} {...mix} />
-            ))}
-          </div>
+        {collectives.length > 0 && (
+          <section>
+            <h2>Showcases</h2>
+            <div className="collective-row">
+              {collectives.map((collective) => (
+                <CollectiveCard key={collective.slug} {...collective} />
+              ))}
+            </div>
+          </section>
         )}
+        <section>
+          <h2>Past shows</h2>
+          <ShowGrid shows={shows} failed={failed} />
+        </section>
       </div>
       <Footer />
     </div>
