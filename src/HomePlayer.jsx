@@ -3,7 +3,6 @@ import "./HomePlayer.css";
 import { useContent } from "./ContentProvider";
 import { resized } from "./lib/content";
 import { STATION_PAGE } from "./lib/evenings";
-import ListenerBadge from "./ListenerBadge";
 import { useNowPlaying } from "./NowPlayingProvider";
 import PlayButton from "./PlayButton";
 import { usePlayer } from "./PlayerProvider";
@@ -33,7 +32,8 @@ function Cover() {
 
 /** Everything about what's on air, in one panel: cover, player, tracklist. */
 function HomePlayer() {
-  const { online, name, host, description, loading, error } = useNowPlaying();
+  const { online, name, host, description, listeners, loading, error } =
+    useNowPlaying();
   const { status } = usePlayer();
 
   let title = "Off air";
@@ -55,7 +55,9 @@ function HomePlayer() {
             {online && status !== "reconnecting" && (
               <>
                 {host && <p className="home-player-host">w/ {host}</p>}
-                <ListenerBadge />
+                {listeners > 0 && (
+                  <span className="listener-badge">{listeners} listening</span>
+                )}
               </>
             )}
           </div>

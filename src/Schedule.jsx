@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import "./Gallery.css";
+import "./Schedule.css";
 import ScheduleItem from "./ScheduleItem";
 import { fetchEvents, upcomingWindow } from "./lib/evenings";
 import { buildSchedule } from "./lib/schedule";
@@ -50,25 +50,19 @@ function Schedule() {
   }
 
   return (
-    <div className="gallery-container">
-      <div className="gallery-content">
-        <div className="schedule-container">
-          {message && <p className="schedule-message">{message}</p>}
-          {days.map(({ day, header, items }) => (
-            <section key={day}>
-              <h2 className="schedule-day">{header}</h2>
-              <ul className="schedule-list">
-                {items.map(({ key, isRunning, ...item }) => (
-                  <ScheduleItem
-                    key={key}
-                    {...item}
-                    onAir={online && isRunning}
-                  />
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+    <div className="schedule-page">
+      <div className="schedule-container">
+        {message && <p className="schedule-message">{message}</p>}
+        {days.map(({ day, header, items }) => (
+          <section key={day}>
+            <h2 className="schedule-day">{header}</h2>
+            <ul className="schedule-list">
+              {items.map(({ key, isRunning, ...item }) => (
+                <ScheduleItem key={key} {...item} onAir={online && isRunning} />
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
     </div>
   );

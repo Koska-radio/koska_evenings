@@ -1,0 +1,89 @@
+/* ==========================================
+   HEADER
+   Logo, page links, play button, marquee
+   ========================================== */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 2rem 0.5rem 5rem;
+  color: #222;
+  gap: 2rem;
+  width: 100%;
+  height: 3rem;
+  box-sizing: border-box;
+
+  /* Fixed positioning */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(51, 51, 51, 0.1);
+}
+
+.koska-logo {
+  width: auto;
+  height: 2rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.nav-links a {
+  color: #222;
+  text-decoration: none;
+  padding: 0.3rem 0.8rem;
+  transition: all 0.2s ease;
+  font-size: 0.9rem;
+  position: relative;
+  top: 0;
+}
+
+.nav-links a:hover {
+  background-color: rgba(51, 51, 51, 0.08);
+  top: 1px;
+}
+
+.nav-links a.active {
+  background-color: rgba(51, 51, 51, 0.12);
+  top: 1px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0.5rem 1rem 0.5rem 4rem;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    height: auto;
+    min-height: 3rem;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .nav-links a {
+    font-size: 0.85rem;
+    padding: 0.25rem 0.6rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    padding: 0.4rem 0.5rem 0.4rem 3.5rem;
+    gap: 0.5rem;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    padding: 0.2rem 0.5rem;
+  }
+}

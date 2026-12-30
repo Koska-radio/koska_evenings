@@ -1,6 +1,5 @@
 /* ==========================================
-   GLOBAL STYLES & RESETS
-   Base typography, shared utilities
+   GLOBAL STYLES
    ========================================== */
 
 body {
@@ -14,20 +13,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
-}
-
 /* ==========================================
-   SHARED UTILITY CLASSES
+   WATER GLASS
    ========================================== */
 
 /* Water glass, shared by the header, the Home panel, the Schedule list and the
    footer so they always match. Almost no white; the pale background gets stronger colours
    behind the glass, and soft light drifts slowly below the text. */
 .navbar,
-.artist-info-content,
+.home-panel,
 .schedule-container,
 .footer-container {
   overflow: hidden; /* clips the light */
@@ -44,13 +38,13 @@ code {
   backdrop-filter: blur(12px) contrast(0.3) brightness(1.55) saturate(350%);
 }
 
-.artist-info-content,
+.home-panel,
 .schedule-container {
   position: relative; /* the header and footer are positioned already */
 }
 
 .navbar::before,
-.artist-info-content::before,
+.home-panel::before,
 .schedule-container::before,
 .footer-container::before {
   content: "";
@@ -92,30 +86,9 @@ code {
 
 @media (prefers-reduced-motion: reduce) {
   .navbar::before,
-  .artist-info-content::before,
+  .home-panel::before,
   .schedule-container::before,
   .footer-container::before {
     animation: none;
   }
-}
-
-/* Loading and Error States */
-.loading,
-.error {
-  text-align: center;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-}
-
-.loading {
-  color: #666;
-  font-style: italic;
-}
-
-.error {
-  color: #ff4444;
-  background-color: #ffebee;
-  border: 1px solid #ffcdd2;
-  border-radius: 8px;
-  margin: 20px;
 }

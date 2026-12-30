@@ -1,25 +1,15 @@
 /* ==========================================
-   SCHEDULE PAGE STYLES (formerly Gallery)
+   SCHEDULE PAGE
    ========================================== */
 
-.gallery-container {
-  width: 100%;
-  box-sizing: border-box; /* wider than the screen otherwise */
-  min-height: 100vh;
+.schedule-page {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
-  overflow-y: auto;
-}
-
-.gallery-content {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 30px;
-  max-width: 1400px;
+  box-sizing: border-box; /* wider than the screen otherwise */
   width: 100%;
+  min-height: 100vh;
+  padding: 40px 20px;
 }
 
 .schedule-container {
@@ -62,7 +52,9 @@ section:first-child > .schedule-day {
   line-height: 1.6;
   color: #444;
   cursor: pointer;
-  transition: background-color 0.2s ease, padding-left 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    padding-left 0.2s ease;
   box-sizing: border-box;
   max-width: 100%;
 }
@@ -86,7 +78,7 @@ section:first-child > .schedule-day {
 .schedule-item-header strong {
   color: #444;
   font-weight: normal;
-  min-width: 100px;
+  min-width: 110px;
   flex-shrink: 0;
 }
 
@@ -113,13 +105,17 @@ section:first-child > .schedule-day {
   opacity: 0;
   margin: 0;
   padding: 0;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: "Courier New", Courier, monospace;
   font-size: 13px;
   line-height: 1.4;
   color: #444;
   background-color: rgba(255, 255, 255, 0.45);
   white-space: pre-wrap;
-  transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease, margin 0.3s ease;
+  transition:
+    max-height 0.3s ease,
+    opacity 0.3s ease,
+    padding 0.3s ease,
+    margin 0.3s ease;
 }
 
 .schedule-item.expanded .schedule-item-description {
@@ -135,7 +131,9 @@ section:first-child > .schedule-day {
   max-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: max-height 0.3s ease, opacity 0.3s ease;
+  transition:
+    max-height 0.3s ease,
+    opacity 0.3s ease;
 }
 
 .schedule-item.expanded .schedule-item-content {
@@ -152,7 +150,7 @@ section:first-child > .schedule-day {
 
 /* Genres */
 .schedule-item-genres {
-  font-family: 'Courier New', Courier, monospace;
+  font-family: "Courier New", Courier, monospace;
   font-size: 10px;
   color: #555;
   margin-top: 8px;
@@ -173,7 +171,7 @@ section:first-child > .schedule-day {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: "Courier New", Courier, monospace;
   font-size: 10px;
   text-decoration: none;
   color: #444;
@@ -218,28 +216,17 @@ section:first-child > .schedule-day {
   color: #444;
 }
 
-.schedule-list strong {
-  color: #444;
-  font-weight: normal;
-  display: inline-block;
-  min-width: 110px;
-}
-
 /* Responsive Design */
 @media (max-width: 1024px) {
-  .gallery-content {
-    flex-direction: column;
-    align-items: center;
-  }
-
   .schedule-container {
+    flex: none;
     width: 90%;
     max-width: 800px;
   }
 }
 
 @media (max-width: 768px) {
-  .gallery-container {
+  .schedule-page {
     padding: 20px 10px;
   }
 
@@ -253,42 +240,34 @@ section:first-child > .schedule-day {
     padding-left: 0;
   }
 
-  .schedule-list li {
-    font-size: 13px;
+  .schedule-item {
     padding: 8px 0;
+    font-size: 13px;
   }
 
-  .schedule-list strong {
+  .schedule-item-header strong {
     min-width: 90px;
     font-size: 13px;
   }
 }
 
 @media (max-width: 480px) {
-  .gallery-container {
+  .schedule-page {
     padding: 40px 5px 15px; /* clears the header when it wraps to two rows */
-    box-sizing: border-box;
   }
 
   .schedule-container {
-    width: calc(100% - 10px);
-    max-width: calc(100vw - 20px);
-    padding: 10px;
     box-sizing: border-box;
-    margin: 0 auto;
+    width: calc(100% - 10px);
+    padding: 10px;
   }
 
   .schedule-item {
-    padding: 10px 16px 10px 8px;
-  }
-
-  .schedule-list li {
     font-size: 12px;
   }
 
-  .schedule-list strong {
-    display: block;
-    margin-bottom: 4px;
+  .schedule-item-header strong {
     min-width: auto;
+    margin-bottom: 4px;
   }
 }

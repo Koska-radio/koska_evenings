@@ -1,5 +1,5 @@
 /* ==========================================
-   HOME PLAYER (inside the ArtistInfo panel)
+   HOME PLAYER (inside the Home panel)
    Cover + evenings link | play button, show, tracklist
    ========================================== */
 
@@ -19,7 +19,7 @@
   border-bottom: none;
 }
 
-/* Cover: one link, bordered like the .social-link buttons below it */
+/* Cover: one link, bordered like the showcase links below it */
 .home-player-cover {
   flex: 0 0 300px;
   box-sizing: border-box;

@@ -2,7 +2,7 @@
 // file in Cloudinary, so it changes without a deploy.
 // Editor guide: .github/content-guide.md.
 
-import { fetchJson, parseLink } from "./evenings";
+import { fetchJson, parseLink } from "./http";
 
 const CLOUDINARY = "https://res.cloudinary.com/br85x1f8";
 const IMAGES = `${CLOUDINARY}/image/upload`;

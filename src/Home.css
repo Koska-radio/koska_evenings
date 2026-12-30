@@ -1,0 +1,51 @@
+/* ==========================================
+   HOME PAGE
+   The panel that holds the player and the showcase
+   ========================================== */
+
+.home-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: calc(800px + 4rem); /* 800px panel + padding */
+  margin: 0 auto;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+
+.home-panel {
+  padding: 2rem;
+  border: 1px solid rgba(51, 51, 51, 0.1);
+}
+
+@media (max-width: 1024px) {
+  .home-container {
+    max-width: calc(700px + 3rem);
+    padding: 1.5rem;
+  }
+
+  .home-panel {
+    padding: 1.8rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .home-container {
+    padding: 1rem;
+    margin: 2rem auto 1rem; /* clears the navbar when it wraps to two rows */
+  }
+
+  .home-panel {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-container {
+    padding: 0.5rem;
+  }
+
+  .home-panel {
+    padding: 1rem;
+  }
+}

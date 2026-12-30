@@ -5,6 +5,8 @@
 // Tracks need the API key, so they are NOT fetched here: see tracks.js. Nothing
 // in this file may read a key.
 
+import { fetchJson } from "./http";
+
 const STATION = "koska-radio";
 const API_BASE = "https://api.evenings.co/v1";
 
@@ -17,15 +19,6 @@ const MAX_WINDOW_MS = 45 * 24 * HOUR_MS;
 // ---------------------------------------------------------------------------
 // Fetching
 // ---------------------------------------------------------------------------
-
-export async function fetchJson(url, options) {
-  const response = await fetch(url, options);
-  if (response.ok) return response.json();
-
-  // `error` is the only stable field in an error body; `title` may change.
-  const body = await response.json().catch(() => null);
-  throw new Error(body?.error || `Request failed (${response.status})`);
-}
 
 export function fetchStreamStatus(signal) {
   // The API caches this for 10 s already; a browser copy would only add delay.
@@ -110,16 +103,6 @@ export function splitTitle(title, host) {
     (split) => split.host.toLowerCase() === knownHost.toLowerCase(),
   );
   return { show: repeated ? repeated.show : fullTitle, host: knownHost };
-}
-
-/** URL object for a web link (the protocol may be missing), or null. */
-export function parseLink(url) {
-  if (!url) return null;
-  try {
-    return new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`);
-  } catch {
-    return null;
-  }
 }
 
 /** Track tags arrive as one string: ["jazz #art rock"] → ["jazz", "art rock"]. */

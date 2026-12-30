@@ -4,11 +4,11 @@
 import {
   eventKey,
   normalizeEvent,
-  parseLink,
   parseTags,
   splitTitle,
   stripAudioExt,
 } from "./evenings";
+import { parseLink } from "./http";
 import { brusselsDayKey, formatDayHeader, formatTimeRange } from "./time";
 
 const matchTitle = (title) => stripAudioExt(title).toLowerCase();

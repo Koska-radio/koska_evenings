@@ -1,7 +1,8 @@
 // Tracks (mixes) from the station's evenings library. They need the API key, so
 // they come through our own Netlify function and never straight from evenings.
 
-import { fetchJson, STATION_PAGE } from "./evenings";
+import { STATION_PAGE } from "./evenings";
+import { fetchJson } from "./http";
 
 /** Every track as the function returns it, including unpublished ones. */
 export async function fetchTracks(signal) {
