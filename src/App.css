@@ -11,14 +11,17 @@
  */
 
 /* Page background (image set in App.jsx from the site content). A fixed layer,
-   because iOS ignores `background-attachment: fixed`. */
+   because iOS ignores `background-attachment: fixed`. The image always spans the
+   full width, never cropped at the sides; on screens taller than the image, it
+   continues above and below. */
 .page-background {
   position: fixed;
   inset: 0;
+  height: 100lvh; /* no gap or jump when a phone hides its address bar */
   z-index: -1;
   background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
+  background-size: 100% auto;
+  background-repeat: repeat-y;
   pointer-events: none;
 }
 

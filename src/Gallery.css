@@ -3,7 +3,8 @@
    ========================================== */
 
 .gallery-container {
-  width: 100vw;
+  width: 100%;
+  box-sizing: border-box; /* wider than the screen otherwise */
   min-height: 100vh;
   display: flex;
   align-items: center;

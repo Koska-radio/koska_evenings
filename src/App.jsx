@@ -23,7 +23,7 @@ function PageBackground() {
   return (
     <div
       className="page-background"
-      style={{ backgroundImage: `url("${resized(background, 1920)}")` }}
+      style={{ backgroundImage: `url("${resized(background, 2560)}")` }}
     />
   );
 }
