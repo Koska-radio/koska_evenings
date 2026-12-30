@@ -14,7 +14,8 @@
 
 .schedule-container {
   flex: 1;
-  max-width: 500px;
+  box-sizing: border-box;
+  max-width: 800px; /* as wide as the Home panel */
   padding: 20px;
   border: 1px solid rgba(51, 51, 51, 0.1);
 }
@@ -231,7 +232,6 @@
   .schedule-container {
     flex: none;
     width: 90%;
-    max-width: 800px;
   }
 }
 
@@ -267,7 +267,6 @@
   }
 
   .schedule-container {
-    box-sizing: border-box;
     width: calc(100% - 10px);
     padding: 10px;
   }

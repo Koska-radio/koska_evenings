@@ -37,12 +37,9 @@ const getParts = (format, date) =>
       .map(({ type, value }) => [type, value]),
   );
 
-/** "20:00" */
-export const formatTime = (at) => timeFormat.format(new Date(at));
-
 /** "20:00–21:30" */
 export const formatTimeRange = (startAt, endAt) =>
-  `${formatTime(startAt)}–${formatTime(endAt)}`;
+  [startAt, endAt].map((at) => timeFormat.format(new Date(at))).join("–");
 
 /** "Saturday 21 November" */
 export function formatDayHeader(startAt) {

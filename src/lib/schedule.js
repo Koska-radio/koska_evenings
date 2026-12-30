@@ -12,7 +12,6 @@ import { parseLink } from "./http";
 import {
   brusselsDayKey,
   formatDayHeader,
-  formatTime,
   formatTimeRange,
   nextDays,
 } from "./time";
@@ -47,7 +46,6 @@ function toItem(event, tracks, now) {
   const { show, host: artist } = splitTitle(stripAudioExt(title), host);
   return {
     key: eventKey(event),
-    startTime: formatTime(startAt),
     time: formatTimeRange(startAt, endAt),
     // Ended shows are already gone. `status` lags, so go by the clock.
     isRunning: new Date(startAt) <= now,
@@ -77,10 +75,9 @@ export function buildSchedule(events, tracks, now = new Date()) {
   return days;
 }
 
-/** The next 7 days, each with the start times of its shows in `schedule`. */
+/** The next 7 days, each with its shows from `schedule`. */
 export const buildWeek = (schedule, now = new Date()) =>
-  nextDays(7, now).map((weekDay) => {
-    const shows = schedule.find(({ day }) => day === weekDay.day);
-    const startTimes = (shows?.items ?? []).map(({ startTime }) => startTime);
-    return { ...weekDay, startTimes };
-  });
+  nextDays(7, now).map((weekDay) => ({
+    ...weekDay,
+    shows: schedule.find(({ day }) => day === weekDay.day)?.items ?? [],
+  }));

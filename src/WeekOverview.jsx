@@ -7,19 +7,20 @@ function WeekOverview({ week }) {
   return (
     <div className="week-overview">
       <div className="week-days">
-        {week.map(({ day, weekday, date, startTimes }) => {
+        {week.map(({ day, weekday, date, shows }) => {
           const content = (
             <>
-              <span>{weekday}</span>
-              <span className="week-date">{date}</span>
-              {startTimes.map((time, index) => (
-                <span key={index} className="week-time">
-                  {time}
+              <span className="week-date">
+                {weekday} <strong>{date}</strong>
+              </span>
+              {shows.map(({ key, title }) => (
+                <span key={key} className="week-show">
+                  {title}
                 </span>
               ))}
             </>
           );
-          return startTimes.length > 0 ? (
+          return shows.length > 0 ? (
             <a key={day} href={`#${day}`} className="week-day has-shows">
               {content}
             </a>

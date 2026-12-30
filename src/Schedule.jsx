@@ -72,7 +72,7 @@ function Schedule() {
           <section key={day} id={day} className="schedule-section">
             <h2 className="schedule-day">{header}</h2>
             <ul className="schedule-list">
-              {items.map(({ key, isRunning, startTime, ...item }) => (
+              {items.map(({ key, isRunning, ...item }) => (
                 <ScheduleItem key={key} {...item} onAir={online && isRunning} />
               ))}
             </ul>
