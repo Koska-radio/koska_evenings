@@ -16,8 +16,8 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
 | 3, 10 | **Code live 2026-12-30** (Step 2, PR #9): content file and page background. Content file and images in Cloudinary since 2026-12-30; the videos are still to do |
 | 8 | **Done and live 2026-12-30** (PR #7) |
-| 9 | **Built 2026-12-30** (Step 3, branch `ContentRefactor`), not live yet |
-| 6, 7 | To do with the rest of 5, Step 4 |
+| 9 | **Done and live 2026-12-30** (Step 3, PR #10) |
+| 6, 7 | **Next:** Step 4, with the rest of 5 |
 
 ### Step 1: Player, now playing and RSVP removal (Phase 8). Done and live 2026-12-30
 
@@ -44,14 +44,14 @@ Goal: swap or add graphics and Home text **without a deploy**, then delete `publ
 - **D1 decided 2026-12-30:** the content file is `koska-content.json` in Cloudinary, edited by hand. The team is comfortable with JSON, so no CMS and no Netlify Blobs. **Live** since PR #9; editors use `.github/content-guide.md`.
 - **Measured 2026-12-30:** Cloudinary tells browsers to keep an image for **30 days**, so replacing a file under the same URL doesn't reach returning visitors. The content file therefore holds each graphic's **full URL including the version** (`v…`).
 - Cloudinary's servers also cache files for 30 days and ignore `?query` strings, but any version number in the path returns the newest file. The site uses one that changes every 5 minutes, so edits show within 5 minutes.
-- **Left to do:** **[HUMAN]** upload the two SYSTM videos; then delete `public/videos/`. The content file and all images are in Cloudinary since 2026-12-30, and `src/images/` is deleted (branch `ContentRefactor`).
+- **Left to do:** **[HUMAN]** upload the two SYSTM videos; then delete `public/videos/`. The content file and all images are in Cloudinary since 2026-12-30, and `src/images/` is deleted (PR #10).
 - First version of the content file: the two SYSTM videos (for the Archive), logo, offline image, footer image, an **optional** page background (none set = white page), and the showcase text on Home. Leave out `artists[]`: genres and artist links already come from tracks.
 - Validate the content file, and fall back safely if it's missing or broken.
 - **[HUMAN]** before starting: the Cloudinary URL of each file and what it's for; new Home text to replace SYSTM's. The original homepage video was 24 MB: aim for under 10 MB.
 
-### Step 3: SMS signup on Home (Phase 9)
+### Step 3: SMS signup (Phase 9). Done and live 2026-12-30
 
-Built 2026-12-30 as `SmsSignup`, in the footer under the image (owner request), so it shows on Home and Archive. No separate `SignupSlot`: there's only one form, so add a container if an email form ever comes. Texts can be changed through `sms` in the content file.
+Built as `SmsSignup`, in the footer under the image (owner request), so it shows on Home and Archive. No separate `SignupSlot`: there's only one form, so add a container if an email form ever comes. Texts can be changed through `sms` in the content file.
 
 **[HUMAN]** test signup with a real phone number.
 
@@ -61,7 +61,7 @@ Goal: SYSTM gets its own page with its 10 published mixes, and new shows join th
 
 - Simplify: there are 19 tracks and one or two event windows, so a single `limit=200` request is enough (fail loudly if `x-total` is higher). Reuse `findTrack` from `src/lib/schedule.js`.
 - Until this ships, a mix appears in the Archive only once it's published in evenings.fm, and it appears straight away, so publish **after** the show has aired.
-- **[HUMAN]** SYSTM's text and dates.
+- **[HUMAN]** SYSTM's text and dates, and whether showcases I and II are separate. Open questions: the checkpoint in `CLAUDE.md`.
 
 ### Working notes
 

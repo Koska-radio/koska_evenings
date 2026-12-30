@@ -1,7 +1,7 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-30** (Phases 0, 1, 2, 4 and 8 are done and live). The evenings.fm
+Last verified against the code on **2026-12-30** (Steps 1, 2 and 3 are live; Step 4 is next). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
 
 ---
@@ -10,34 +10,32 @@ API reference lives in `.github/evenings_API_docs.md` (verified against the offi
 
 Update or replace this section at the end of each working session.
 
-**Live on koskaradio.net** (everything up to PR #9 is merged into `NewPages`):
-- Step 1: one shared player (header and Home), reconnecting, "Off air" state, ON AIR marker, no RSVP links (PR #7).
-- Step 2, code only (PR #9): `koska-content.json` support, full-width page background, "water glass" look on the header, Home panel, Schedule list and footer.
+**Live on koskaradio.net** (PRs #7, #9 and #10, all merged into `NewPages`):
+- **Player (Step 1):** one shared player, reconnecting, "Off air" state, ON AIR marker.
+- **Content (Step 2):** graphics and showcase text come from `koska-content.json` in Cloudinary. An edit shows up within about 5 minutes, without a deploy. The owner's working copy is in `~/Documents/koska-content/`.
+- **SMS signup (Step 3):** evenings' form in the footer, so on Home and Archive.
+- **Schedule:** week overview with show names, link to the same week on evenings, keyboard access, refresh every 5 minutes.
+- **Cleanup:** one job per component with its own stylesheet (map in §2), logic without React in `src/lib/`, `getTracks` simplified.
 
-- Since 2026-12-30 the live site reads `koska-content.json` from Cloudinary: graphics and showcase text. An edit by the owner showed up without a deploy. The owner's working copy is in `~/Documents/koska-content/`.
+**Next: Step 4, Archive and showcases** (phases 5, 6 and 7 in the plan; "Phase 4" there is the Schedule, which is done). Branch: `step-4-archive`, made from `NewPages` after PR #10. Goal: SYSTM gets its own page with its mixes and videos, and new shows join the Archive after they air. Read "Step 4" at the top of the implementation plan, and rule D8.
 
-**Built on branch `ContentRefactor`, not pushed or live yet.** It contains everything below, including Step 3 and the older `sms-signup` and `checkpoint-docs` branches:
-- `lib/tracks.js` is the one place that loads tracks, and `src/` no longer uses axios.
-- `src/images/` is gone: the built-in graphics are Cloudinary URLs. There's no built-in showcase text any more.
-- Every component has one job and its own stylesheet (see the map in §2). Compared by screenshot with the version before: no visible changes.
-- `getTracks` is simplified: only `EVENINGS_API_KEY`, no cross-site headers, `502` on any upstream failure.
-- Schedule: a week overview with show names, the "Brussels time" note, keyboard access and a refresh every 5 minutes.
-- The tests are in `src/tests/`, **outside git** (owner decision, 2026-12-30). They exist only on the owner's Mac; the last tracked version is in commit `76795e0`.
+**Ask the owner before building Step 4**
+- SYSTM's text and dates. The Home title is now "KR presents SYSTM showcase II": are I and II separate showcases, and which mixes belong to which?
+- Where showcase pages get their text and videos. Suggestion: a `showcases` list in `koska-content.json`, checked in `lib/content.js` like the other fields.
+- Cloudinary links of the two SYSTM videos (`public/videos/`). Compress `DoomscrollShort.mp4` (24.9 MB) to under 10 MB first. Once they're used, delete `public/videos/` and its header rule in `netlify.toml`.
 
-**Not finished in Step 2**
-- **[HUMAN]** Upload the two SYSTM videos to Cloudinary (`DoomscrollShort.mp4` compressed to under 10 MB). Then delete `public/videos/` and its header rule in `netlify.toml`.
+**Not confirmed yet**
+- **[HUMAN]** SMS signup with a real phone number: does the "enter the code" step fit the 190 px form (`SmsSignup.css`)?
+- **[HUMAN]** Safari and real phones: the water effect while scrolling, and playback with the screen locked. The station was off air at the end of this session; Friday 1 January is the first chance to test the live player.
+- **[HUMAN]** Friday's times in evenings.fm (Brussels time): aidan mccaul has a 6-minute slot for a 36-minute mix, and jammy jams (16:00) starts during Free Sample (until 16:30). The site follows evenings by itself.
 
-**Step 3 (SMS signup): built, in the footer. Also on `ContentRefactor`.**
-- **[HUMAN]** After the preview or deploy: test a signup with a real phone number, and check that the "enter the code" step fits the 190 px form (`SmsSignup.css`). Only the first step could be checked without a number.
-- evenings' form logs a React error #418 in the console, from their page inside the iframe. It's harmless and not ours.
-
-**Next:** Step 4 (Archive and showcases). Details: "Where we are and what's next" in the implementation plan.
-
-**Not tested yet:** Safari and real phones (the water effect while scrolling, playback with the screen locked).
-
-**Small open points**
-- PR #8 (`cloudinary-content` → `main`) was merged by accident on 2026-12-30. Harmless: the site is built from `NewPages`, which already had those commits.
-- `netlify dev` serves `bundle.js` with a one-year cache (the `/*.js` and `/static/*` rules in `netlify.toml`), so a browser can show an old local build. Hard-refresh with Cmd+Shift+R. No permanent fix yet: those rules also apply to the live site.
+**Good to know**
+- **Tests are not in git** (owner decision). They're in `src/tests/` on the owner's Mac only: 126, all passing. Recommended to the owner: put them back in git for contributors.
+- **Netlify fails the build on any lint warning.** Check with `CI=true npm run build`.
+- **PRs go into `NewPages`.** GitHub suggests `main` by default, which is how PR #8 got merged there (harmless).
+- `formatDuration` in `lib/time.js` isn't used yet; the Archive needs it.
+- evenings' signup form logs a React error #418 from inside its iframe. It's harmless and not ours.
+- `netlify dev` can show an old local build, because `bundle.js` gets a one-year cache. Hard-refresh with Cmd+Shift+R.
 - `.vscode/` and `deno.lock` are untracked; leave them alone.
 
 ---
@@ -57,7 +55,7 @@ implementation plan.** These are the only project docs:
 | `CLAUDE.md` (this file) | **Single guide** to the current code, rules, evenings essentials and known issues | Current |
 | `.github/evenings_API_docs.md` | **Canonical evenings.fm API reference** for this project (endpoints, fields, rate limits, player and schedule patterns) | Verified 2026-12-28 |
 | `.github/system-design.md` | **Target architecture.** What we're building and why | Agreed, pre-implementation (2026-11-14; API corrections 2026-12-28) |
-| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0, 1, 2, 4 and 8 done and live; so is the code for the content file (3, part of 10) |
+| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Steps 1–3 done and live (phases 0–4, 8, 9 and most of 10); Step 4 is next (5, 6, 7) |
 | `.github/content-guide.md` | **For site editors:** how to change graphics and Home text through `koska-content.json` | Current |
 
 `.github/copilot-instructions.md` is only a pointer to this file; don't add guidance there.
@@ -363,7 +361,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
 | 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done and live 2026-12-30** (PR #7) | 2 (4 for highlight) |
-| 9 | **Step 3.** SMS signup in the footer. **Built 2026-12-30** on `ContentRefactor`, not live yet | 1 |
+| 9 | **Step 3.** SMS signup in the footer. **Done and live 2026-12-30** (PR #10) | 1 |
 | 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 
 Owner decisions D0–D10 are listed at the top of the plan. D0, D6 and D8–D10 were decided on 2026-12-28. All of them:
