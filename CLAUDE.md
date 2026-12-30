@@ -88,7 +88,7 @@ npm run format                   # prettier --write .
 - Netlify CLI is installed globally (`netlify-cli` 23.x). Local Node is v25. Netlify's build Node version is **not pinned** (no `.nvmrc` / `NODE_VERSION`).
 - Deployment is Netlify only.
 - `build/` is gitignored (since Phase 1). `BUILD_PATH=<scratch dir> npm run build` still keeps a check build out of the working tree.
-- **Test state:** `src/App.test.js` is a smoke test: it renders `<App />` with fetch and axios mocked and
+- **Test state:** `src/App.test.js` is a smoke test: it renders `<App />` with fetch mocked and
   checks the nav links. It passes. `npm run build` passes (main JS ≈ 79 kB gzipped). Each run prints a
   harmless `ReactDOMTestUtils.act is deprecated` warning: RTL 13 is older than React 18.3. The fix is an
   `@testing-library/react` upgrade, which is a dependency change (not in any phase).
@@ -98,8 +98,8 @@ npm run format                   # prettier --write .
      files, update the paths.
   2. **react-router 7 needs `TextEncoder`**, which jsdom lacks. It's polyfilled in `src/setupTests.js`, which runs
      before every test file. A polyfill inside a test file would run too late, because imports are hoisted.
-  3. **axios 1.x** is ESM at its `main` entry, so a real `require('axios')` throws `SyntaxError`. Always mock it
-     **with a factory**: `jest.mock('axios', () => ({ get: jest.fn() }))`. A bare `jest.mock('axios')` loads the real file.
+  3. **axios** is only used by the `getTracks` function, never in `src/` (use `fetchJson` there). A test of that function must mock it
+     **with a factory**, because axios 1.x is ESM at its `main` entry: `jest.mock('axios', () => ({ get: jest.fn() }))`.
 
 ---
 
@@ -137,16 +137,16 @@ npm run format                   # prettier --write .
 │   ├── Schedule.jsx               # upcoming shows from evenings (styles: Gallery.css)
 │   ├── ScheduleItem.jsx           # one expandable schedule row
 │   ├── Archive.jsx                # "All mixes" grid
-│   ├── getAllTracks.jsx           # calls /.netlify/functions/getTracks, maps fields
 │   ├── *.css                      # one global stylesheet per component (see §3.5)
 │   ├── lib/                       # shared logic, unit-tested
 │   │   ├── evenings.js            # evenings client (stream, events) + event/title/tag helpers
 │   │   ├── content.js             # content file: address, field checks, built-in fallbacks
 │   │   ├── player.js              # audio connection + reconnect logic (no React)
 │   │   ├── schedule.js            # events + tracks -> Schedule rows
+│   │   ├── tracks.js              # tracks via our getTracks function, and the Archive's mixes
 │   │   └── time.js                # Brussels-time and duration formatting
 │   ├── images/                    # 3 images, ~1 MB: built-in fallbacks for the content file
-│   ├── App.test.js                # App smoke test (fetch + axios mocked)
+│   ├── App.test.js                # App smoke test (fetch mocked)
 │   └── setupTests.js              # jest-dom + TextEncoder polyfill
 ├── build/                         # local build output, gitignored
 ├── .env                           # local secrets, gitignored. NEVER read it out or commit it
@@ -219,8 +219,8 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 | `KoskaRadioMarquee` | `name w/ host` repeated 3× in a CSS marquee, or "Koska Radio is off air" | Renders a "Loading…" div in the navbar |
 | `Schedule` | Shows that haven't ended, grouped by Brussels day. Matches each event to its track (`findTrack`: same image, else same title) for genres and the artist link | Fetches the raw `getTracks` list because upcoming shows' tracks are unpublished. A track failure only hides genres and artist links. Live shows have no track. Marks the running show "ON AIR" while the station is online |
 | `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; click to expand | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website, default `→` |
-| `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to `weblink`) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
-| `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink` is always `https://evenings.fm/koska-radio/tracks/<id>` (D10; `url` is often an Instagram). Keeps `published !== false` | Function returns whitelisted fields only |
+| `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to the mix's evenings page) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
+| `lib/tracks.js` | `fetchTracks` returns the function's raw list (Schedule and Archive). `toMixes` keeps `published !== false` and maps to the Archive's `{id,title,listens,cover,link}`; `link` is always `https://evenings.fm/koska-radio/tracks/<id>` (D10; `url` is often an Instagram) | Function returns whitelisted fields only |
 | `ContentProvider` + `lib/content.js` | Fetches `koska-content.json` from Cloudinary once per page load: `background, logo, offAirCover, aboutImage, sms{heading,description,button}, showcase{title,text[],links[]}` | Each field is checked separately and falls back to `DEFAULT_CONTENT`. The version number in the address changes every 5 min, because Cloudinary's CDN caches for 30 days and ignores query strings. Wait for `loading` before showing content. After 4 s the built-in content is used |
 | `SmsSignup` | In the footer, under the image, so on Home and Archive. Heading plus evenings' signup form in an iframe, styled through its URL parameters. Texts come from `sms{heading,description,button}` in the content file | `sms: null` hides it. The iframe can't grow with its content, so its height is fixed |
 | `ArtistInfo` | `HomePlayer` plus the showcase text and links from the content file | `showcase: null` hides the text |
@@ -462,12 +462,12 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 
 ## 9. Conventions
 
-- **Components:** function components + hooks, `.jsx`, in `src/` root (new shared logic goes in `src/lib/`, per the plan). PascalCase file = component name. One CSS file per component, kebab-case class names.
+- **Components:** function components + hooks, `.jsx`, in `src/` root (logic without React goes in `src/lib/`, so components only fetch through it and render. Don't move it into `src/`: `schedule.js` and `Schedule.jsx` would clash on a Mac's case-insensitive disk). PascalCase file = component name. One CSS file per component, kebab-case class names.
 - **Functions:** `netlify/functions/*.js`, CommonJS, Lambda-style `exports.handler` (matches the existing function; use `connectLambda(event)` for Blobs). Shared helpers go in `netlify/functions/lib/`. Return JSON bodies, explicit cache headers and `502` + JSON error on upstream failure. **Never return a silently truncated list.**
 - **Fetching in the browser:** `fetch` with `AbortController` cleanup in `useEffect`. Show loading, friendly error and empty states. Don't show raw error strings.
 - **Time:** display in **Europe/Brussels** via `Intl.DateTimeFormat`. Group by Brussels day, not UTC. Test DST (late March / late October) and midnight-crossing shows.
 - **External links:** `target="_blank" rel="noopener noreferrer"`.
-- **Tests:** Jest + RTL via `react-scripts test`. Mock `global.fetch` and `axios`; **no real network**. Use pure functions with fixtures for data logic and fake timers for polling. Put fixtures from real API samples (Phase 0) under test folders, trimmed and anonymised. They are test data, not content.
+- **Tests:** Jest + RTL via `react-scripts test`. Mock `global.fetch` (and `axios` for the function); **no real network**. Use pure functions with fixtures for data logic and fake timers for polling. Put fixtures from real API samples (Phase 0) under test folders, trimmed and anonymised. They are test data, not content.
 - **Commits:** small, logical, clear messages, on the phase branch. No PRs unless asked.
 - **Don't edit** `.env` or `package-lock.json` by hand. `build/` is gitignored build output.
 

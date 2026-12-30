@@ -465,7 +465,7 @@ Working rules:
 **Prerequisites:** Phase 6.
 
 **Steps**
-1. Data hook `useArchiveData()`: fetches `getPastEvents`, `getTracks` (through the existing `getAllTracks`) and `getContent` in parallel, then runs the Phase 6 functions. Each source fails independently: if past events fail, still show All mixes exactly as today.
+1. Data hook `useArchiveData()`: fetches `getPastEvents`, `getTracks` (through `fetchTracks` in `src/lib/tracks.js`) and `getContent` in parallel, then runs the Phase 6 functions. Each source fails independently: if past events fail, still show All mixes exactly as today.
 2. `/Archive` page structure, top to bottom:
    1. **Showcases** (newest first): card with name, collective, date range, hero image (Cloudinary ID → URL helper; fall back to no image until Phase 10), link to `/Archive/<slug>`.
    2. **Hosts**: list of hosts, each expandable to show their aired shows + mixes and social links (or anchor-linked sections, at the agent's choice; justify it).

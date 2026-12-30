@@ -1,6 +1,6 @@
 import "./Archive.css";
 import React, { useEffect, useState } from 'react';
-import { getAllTracks } from './getAllTracks';
+import { fetchTracks, toMixes } from './lib/tracks';
 import Footer from './Footer';
 
 function Archive() {
@@ -11,17 +11,22 @@ function Archive() {
 
   // Use useEffect to fetch data when component mounts
   useEffect(() => {
-    setLoading(true);
-    getAllTracks()
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    fetchTracks(signal)
       .then(fetchedTracks => {
-        setTracks(fetchedTracks);
+        setTracks(toMixes(fetchedTracks));
         setLoading(false);
       })
       .catch(err => {
+        if (signal.aborted) return;
         console.error("Error fetching tracks:", err);
         setError("Failed to load tracks");
         setLoading(false);
       });
+
+    return () => controller.abort();
   }, []);
 
   return (
@@ -43,7 +48,7 @@ function Archive() {
                         loading="lazy"
                       />
                       <div className="track-overlay">
-                        <a href={track.weblink} target="_blank" rel="noopener noreferrer" className="track-play-overlay">
+                        <a href={track.link} target="_blank" rel="noopener noreferrer" className="track-play-overlay">
                           ▶
                         </a>
                       </div>

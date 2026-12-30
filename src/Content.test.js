@@ -1,9 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import App from "./App";
 
-// See App.test.js: the real axios can't be loaded by Jest 27.
-jest.mock("axios", () => ({ get: () => Promise.resolve({ data: [] }) }));
-
 const originalFetch = global.fetch;
 let content;
 

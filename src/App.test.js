@@ -1,10 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import App from "./App";
 
-// axios 1.x is ESM at its "main" entry, which CRA 5's Jest 27 can't load.
-// Always mock it with a factory so the real module is never required.
-jest.mock("axios", () => ({ get: jest.fn(() => Promise.resolve({ data: [] })) }));
-
 describe("App smoke test", () => {
   const originalFetch = global.fetch;
 

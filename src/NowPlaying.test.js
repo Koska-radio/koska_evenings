@@ -2,9 +2,6 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import App from "./App";
 import { POLL_INTERVAL_MS } from "./NowPlayingProvider";
 
-// See App.test.js: the real axios can't be loaded by Jest 27.
-jest.mock("axios", () => ({ get: () => Promise.resolve({ data: [] }) }));
-
 const STREAM_URL = "https://stream.test/live";
 const live = {
   online: true,

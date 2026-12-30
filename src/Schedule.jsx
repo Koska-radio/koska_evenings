@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import "./Gallery.css";
 import ScheduleItem from "./ScheduleItem";
-import { fetchEvents, fetchJson, upcomingWindow } from "./lib/evenings";
+import { fetchEvents, upcomingWindow } from "./lib/evenings";
 import { buildSchedule } from "./lib/schedule";
+import { fetchTracks } from "./lib/tracks";
 import { useNowPlaying } from "./NowPlayingProvider";
 
 function Schedule() {
@@ -25,9 +26,8 @@ function Schedule() {
       });
 
     // Tracks only add genres and artist links, so the schedule never waits for
-    // them. Upcoming shows' tracks are unpublished, so getAllTracks (which
-    // drops those) can't be used here.
-    fetchJson("/.netlify/functions/getTracks", { signal })
+    // them. It needs the raw list: upcoming shows' tracks are unpublished.
+    fetchTracks(signal)
       .then(setTracks)
       .catch((err) => {
         if (!signal.aborted) console.error("Error fetching tracks:", err);

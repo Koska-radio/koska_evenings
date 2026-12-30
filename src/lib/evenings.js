@@ -2,11 +2,14 @@
 // pure helpers that interpret event and track fields.
 // API reference: .github/evenings_API_docs.md.
 //
-// Tracks need the API key, so they are NOT fetched here: they go through
-// /.netlify/functions/getTracks. Nothing in this file may read a key.
+// Tracks need the API key, so they are NOT fetched here: see tracks.js. Nothing
+// in this file may read a key.
 
-export const STATION = "koska-radio";
-export const API_BASE = "https://api.evenings.co/v1";
+const STATION = "koska-radio";
+const API_BASE = "https://api.evenings.co/v1";
+
+/** The station's own page, with its player. */
+export const STATION_PAGE = `https://evenings.fm/${STATION}`;
 
 const HOUR_MS = 60 * 60 * 1000;
 const MAX_WINDOW_MS = 45 * 24 * HOUR_MS;

@@ -2,12 +2,11 @@ import React from "react";
 import "./HomePlayer.css";
 import { useContent } from "./ContentProvider";
 import { DEFAULT_CONTENT, resized } from "./lib/content";
+import { STATION_PAGE } from "./lib/evenings";
 import ListenerBadge from "./ListenerBadge";
 import { useNowPlaying } from "./NowPlayingProvider";
 import PlayButton from "./PlayButton";
 import { usePlayer } from "./PlayerProvider";
-
-const STATION_PAGE = "https://evenings.fm/koska-radio";
 
 /** The cover, which opens the station's own player on evenings.fm. */
 function Cover() {
