@@ -16,7 +16,7 @@ Update or replace this section at the end of each working session.
 
 - Since 2026-12-30 the live site reads `koska-content.json` from Cloudinary: graphics and showcase text. An edit by the owner showed up without a deploy. The owner's working copy is in `~/Documents/koska-content/`.
 
-**Built on branch `code-cleanup`, not pushed or live yet.** It contains everything below, including Step 3 and the older `sms-signup` and `checkpoint-docs` branches:
+**Built on branch `ContentRefactor`, not pushed or live yet.** It contains everything below, including Step 3 and the older `sms-signup` and `checkpoint-docs` branches:
 - `lib/tracks.js` is the one place that loads tracks, and `src/` no longer uses axios.
 - `src/images/` is gone: the built-in graphics are Cloudinary URLs. There's no built-in showcase text any more.
 - Every component has one job and its own stylesheet (see the map in §2). Compared by screenshot with the version before: no visible changes.
@@ -27,7 +27,7 @@ Update or replace this section at the end of each working session.
 **Not finished in Step 2**
 - **[HUMAN]** Upload the two SYSTM videos to Cloudinary (`DoomscrollShort.mp4` compressed to under 10 MB). Then delete `public/videos/` and its header rule in `netlify.toml`.
 
-**Step 3 (SMS signup): built, in the footer. Also on `code-cleanup`.**
+**Step 3 (SMS signup): built, in the footer. Also on `ContentRefactor`.**
 - **[HUMAN]** After the preview or deploy: test a signup with a real phone number, and check that the "enter the code" step fits the 190 px form (`SmsSignup.css`). Only the first step could be checked without a number.
 - evenings' form logs a React error #418 in the console, from their page inside the iframe. It's harmless and not ours.
 
@@ -363,7 +363,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
 | 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done and live 2026-12-30** (PR #7) | 2 (4 for highlight) |
-| 9 | **Step 3.** SMS signup in the footer. **Built 2026-12-30** on `code-cleanup`, not live yet | 1 |
+| 9 | **Step 3.** SMS signup in the footer. **Built 2026-12-30** on `ContentRefactor`, not live yet | 1 |
 | 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 
 Owner decisions D0–D10 are listed at the top of the plan. D0, D6 and D8–D10 were decided on 2026-12-28. All of them:
