@@ -1,7 +1,7 @@
 import React from "react";
 import "./HomePlayer.css";
 import { useContent } from "./ContentProvider";
-import { DEFAULT_CONTENT, resized } from "./lib/content";
+import { resized } from "./lib/content";
 import { STATION_PAGE } from "./lib/evenings";
 import ListenerBadge from "./ListenerBadge";
 import { useNowPlaying } from "./NowPlayingProvider";
@@ -13,8 +13,6 @@ function Cover() {
   const { online, image, loading } = useNowPlaying();
   const { offAirCover, loading: contentLoading } = useContent();
   const showCover = online && image;
-  // Only the built-in off-air picture is made to be shown inverted.
-  const isBuiltIn = !showCover && offAirCover === DEFAULT_CONTENT.offAirCover;
 
   return (
     <a
@@ -25,11 +23,7 @@ function Cover() {
     >
       <div className="home-player-image">
         {!loading && (showCover || !contentLoading) && (
-          <img
-            src={showCover ? image : resized(offAirCover, 720)}
-            alt=""
-            className={isBuiltIn ? "offline-image" : ""}
-          />
+          <img src={showCover ? image : resized(offAirCover, 720)} alt="" />
         )}
       </div>
       <span className="home-player-link">Listen on Evenings ↗</span>

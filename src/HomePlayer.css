@@ -40,10 +40,6 @@
   object-fit: cover;
 }
 
-.home-player-image .offline-image {
-  filter: invert(1) hue-rotate(180deg);
-}
-
 .home-player-link {
   display: block;
   padding: 0.6rem;

@@ -3,43 +3,26 @@
 // Editor guide: .github/content-guide.md.
 
 import { fetchJson, parseLink } from "./evenings";
-import aboutImage from "../images/koska copy.jpg";
-import logo from "../images/koska.webp";
-import offAirCover from "../images/schedule_background.png";
 
 const CLOUDINARY = "https://res.cloudinary.com/br85x1f8";
+const IMAGES = `${CLOUDINARY}/image/upload`;
 const REFRESH_MS = 5 * 60 * 1000;
 
-/** Used for every field that is missing or wrong in the content file. */
+/**
+ * Used for every field that is missing or wrong in the content file. There is no
+ * backup showcase: an old one would be worse than none.
+ */
 export const DEFAULT_CONTENT = {
-  background: `${CLOUDINARY}/image/upload/v1798583321/koska-2-aesthetics-fw.png`,
-  logo,
-  offAirCover,
-  aboutImage,
+  background: `${IMAGES}/v1798583321/koska-2-aesthetics-fw.png`,
+  logo: `${IMAGES}/v1798588484/koska.webp`,
+  offAirCover: `${IMAGES}/v1798588485/schedule_background.png`,
+  aboutImage: `${IMAGES}/v1798634411/meaow_footer.png`,
   sms: {
     heading: "text me when KR is live",
     description: "At most one text a day. Reply S to stop.",
     button: "Verify number",
   },
-  showcase: {
-    title: "Koska Radio presents SYSTM collective",
-    text: [
-      "What is systm? systm is within and between things. Things in the air or that you can hold in your hand or behind your screen or in your headphones or just in your head or that you said to your friend, in a state, last weekend. Which they wrote down, to confront you with later.",
-      "I'd like to hold your hand. So we can slow dance even though I'd stumble because I'm such a terrible dancer. But you've always been so good and I'm better when I'm with you. Better together. In the friend zone.",
-      "systm is an art and research community project at the juncture of music and media.",
-    ],
-    links: [
-      {
-        label: "soundcloud",
-        url: "https://on.soundcloud.com/21sEcgWu5Jd5hxmqVB",
-      },
-      { label: "instagram", url: "https://www.instagram.com/systm.world/" },
-      {
-        label: "bop fantasies",
-        url: "https://kioskradio.com/show/bop-fantasies",
-      },
-    ],
-  },
+  showcase: null,
 };
 
 /**

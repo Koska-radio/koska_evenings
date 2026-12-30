@@ -50,7 +50,7 @@ Keep a copy of the last working version.
 | `sms` | Texts of the SMS signup in the footer (Home and Archive). At most 80, 200 and 30 characters. Keep "at most one text a day" and "Reply S to stop" in the description | `null` hides the signup |
 | `showcase` | Text under the player on Home | `null` hides it |
 
-Leave a field out to use the version built into the site.
+Leave a field out to use the site's standard version. The showcase has none: without it, or with a mistake in its `title` or `text`, that section is hidden.
 
 ## If something goes wrong
 

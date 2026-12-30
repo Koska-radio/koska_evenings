@@ -29,21 +29,23 @@ const renderApp = async () => {
   return view;
 };
 
-test("shows the content file, and never the built-in text first", async () => {
+test("shows the content file, and never the built-in content first", async () => {
   content = file({
     background: "",
+    logo: "https://img.test/logo.png",
     offAirCover: "https://img.test/off.png",
     showcase: { title: "New showcase", text: ["Hello"] },
   });
   const { container } = render(<App />);
-  expect(screen.queryByText(/SYSTM/)).not.toBeInTheDocument();
+  expect(container.querySelector(".page-background")).toBeNull();
+  expect(screen.queryByAltText("Koska Logo")).not.toBeVisible();
   await act(async () => {});
+  expect(screen.getByAltText("Koska Logo")).toBeVisible();
   expect(screen.getByText("New showcase")).toBeInTheDocument();
-  expect(screen.queryByText(/SYSTM|Find them/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Find them/)).not.toBeInTheDocument();
   expect(container.querySelector(".page-background")).toBeNull();
   const cover = container.querySelector(".home-player-image img");
   expect(cover).toHaveAttribute("src", "https://img.test/off.png");
-  expect(cover).not.toHaveClass("offline-image");
 });
 
 test.each([
@@ -62,8 +64,11 @@ test.each([
 ])("falls back to the built-in content when the file %s", async (_, answer) => {
   content = answer;
   const { container } = await renderApp();
-  expect(screen.getByText(/SYSTM collective/)).toBeInTheDocument();
   expect(container.querySelector(".page-background")).not.toBeNull();
+  expect(container.querySelector(".home-player-image img").src).toMatch(
+    /^https:\/\/res\.cloudinary\.com\//,
+  );
+  expect(container.querySelector(".artist-section")).toBeNull();
 });
 
 test("stops waiting for a slow file", async () => {
@@ -73,12 +78,12 @@ test("stops waiting for a slow file", async () => {
         signal.addEventListener("abort", () => reject(new Error("aborted"))),
       ),
   );
-  await renderApp();
-  expect(screen.queryByText(/SYSTM/)).not.toBeInTheDocument();
+  const { container } = await renderApp();
+  expect(container.querySelector(".page-background")).toBeNull();
   await act(async () => {
     jest.advanceTimersByTime(4000);
   });
-  expect(screen.getByText(/SYSTM collective/)).toBeInTheDocument();
+  expect(container.querySelector(".page-background")).not.toBeNull();
 });
 
 test("shows one signup form with the texts from the file", async () => {
@@ -95,7 +100,7 @@ test("shows one signup form with the texts from the file", async () => {
 
 test("sms: null hides the signup form", async () => {
   content = file({ sms: null });
-  await renderApp();
-  expect(screen.getByText(/SYSTM collective/)).toBeInTheDocument();
+  const { container } = await renderApp();
+  expect(container.querySelector(".page-background")).not.toBeNull();
   expect(screen.queryByTitle("Subscribe via SMS")).not.toBeInTheDocument();
 });

@@ -61,9 +61,9 @@ test.each([
   { title: "T" },
   { title: "T", text: "one string" },
   { title: "T", text: [1] },
-])("showcase %p falls back", (showcase) => {
+])("a broken showcase %p is hidden", (showcase) => {
   const { content, warnings } = parse({ showcase });
-  expect(content.showcase).toEqual(DEFAULT_CONTENT.showcase);
+  expect(content.showcase).toBeNull();
   expect(warnings).toHaveLength(1);
 });
 

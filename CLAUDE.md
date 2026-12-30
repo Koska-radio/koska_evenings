@@ -14,10 +14,15 @@ Update or replace this section at the end of each working session.
 - Step 1: one shared player (header and Home), reconnecting, "Off air" state, ON AIR marker, no RSVP links (PR #7).
 - Step 2, code only (PR #9): `koska-content.json` support, full-width page background, "water glass" look on the header, Home panel, Schedule list and footer.
 
+- Since 2026-12-30 the live site reads `koska-content.json` from Cloudinary: graphics and showcase text. An edit by the owner showed up without a deploy. The owner's working copy is in `~/Documents/koska-content/`.
+
+**Built on branch `code-cleanup`, not pushed or live yet** (it starts from `sms-signup`):
+- `lib/tracks.js` is the one place that loads tracks, and `src/` no longer uses axios.
+- `src/images/` is gone: the built-in graphics are Cloudinary URLs. There's no built-in showcase text any more.
+- Still to review: components, CSS, the Netlify function, docs.
+
 **Not finished in Step 2**
-- **[HUMAN]** Upload `koska-content.json` to Cloudinary (cloud `br85x1f8`) under exactly that name. It returned 404 on 2026-12-30, so the site uses its built-in content. Starter files are on the owner's Mac in `~/Documents/koska-content/`: the JSON, `logo.webp`, `off-air-cover.png` (already inverted; the one in `src/images/` is not) and `about.jpg`.
-- Then: check that the live site reads the file and that a real edit shows up within about 5 minutes (tested so far only with other files). Once the three graphics are in Cloudinary, use their URLs as fallbacks and delete `src/images/`.
-- **[HUMAN]** New Home text to replace SYSTM's.
+- **[HUMAN]** Upload the two SYSTM videos to Cloudinary (`DoomscrollShort.mp4` compressed to under 10 MB). Then delete `public/videos/` and its header rule in `netlify.toml`.
 
 **Step 3 (SMS signup): built on branch `sms-signup`, not pushed or live yet.** The branch also contains the `checkpoint-docs` commit.
 - **[HUMAN]** After the preview or deploy: test a signup with a real phone number, and check that the "enter the code" step fits the 190 px form (`SmsSignup.css`). Only the first step could be checked without a number.
@@ -30,7 +35,6 @@ Update or replace this section at the end of each working session.
 **Small open points**
 - PR #8 (`cloudinary-content` → `main`) was opened against the wrong base. The owner can close it.
 - `netlify dev` serves `bundle.js` with a one-year cache (the `/*.js` and `/static/*` rules in `netlify.toml`), so a browser can show an old local build. Hard-refresh with Cmd+Shift+R. No permanent fix yet: those rules also apply to the live site.
-- The "About Us" drawing has a white box around it, because the image has no transparency.
 - `.vscode/` and `deno.lock` are untracked; leave them alone.
 
 ---
@@ -145,7 +149,6 @@ npm run format                   # prettier --write .
 │   │   ├── schedule.js            # events + tracks -> Schedule rows
 │   │   ├── tracks.js              # tracks via our getTracks function, and the Archive's mixes
 │   │   └── time.js                # Brussels-time and duration formatting
-│   ├── images/                    # 3 images, ~1 MB: built-in fallbacks for the content file
 │   ├── App.test.js                # App smoke test (fetch mocked)
 │   └── setupTests.js              # jest-dom + TextEncoder polyfill
 ├── build/                         # local build output, gitignored
@@ -203,7 +206,7 @@ Browser ──(no auth)──────────────► api.evening
 | `/Gallery` | Redirects to `/Schedule` (client-side, and 301 in `netlify.toml`) | |
 | `/Archive` | `Archive` → tracks grid + `Footer` | `getTracks` function |
 
-The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`, not a link), NavLinks Home/Schedule/Archive, `PlayButton`,
+The navbar (all pages) contains: logo (from the content file, as a plain `img.koska-logo`, not a link), NavLinks Home/Schedule/Archive, `PlayButton`,
 `KoskaRadioMarquee`. The page background is a pastel image from Cloudinary, set through the content file. Route paths are
 **case-sensitive and capitalised** (`/Schedule`, `/Archive`). `netlify.toml` has an SPA catch-all
 (`/* → /index.html 200`), so hard reloads of client routes work.
@@ -215,13 +218,13 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 | `PlayerProvider` + `lib/player.js` | One `<audio>` for the whole site. Sets `src` on play, disconnects fully on stop. On a drop: retries after 3, 6, 12 and 24 s, checking the stream status itself, then stops | A connection silent for 15 s counts as a drop. Retries reset only after 30 s of stable playback. A pause from media keys means stop |
 | `NowPlayingProvider` | Polls the stream; `{online, name, host, description, image, streamUrl, listeners, loading, error, refresh}` | Text is emptied while off air (the API's is stale). Name and host are split per D9. A failed poll keeps the last values |
 | `PlayButton` | ▶ / ■ / spinner; used in the header and in `HomePlayer`, always in the same state | Disabled while off air or before the first status arrives. No hardcoded URL fallback |
-| `HomePlayer` | One panel: cover linking to `evenings.fm/koska-radio` ("Listen on Evenings ↗"), large button, show, host, listener count, scrollable `description`. "Off air" / "Reconnecting…" otherwise | Rendered inside `ArtistInfo`, at the top of Home. Cover falls back to `schedule_background.png` when off air |
+| `HomePlayer` | One panel: cover linking to `evenings.fm/koska-radio` ("Listen on Evenings ↗"), large button, show, host, listener count, scrollable `description`. "Off air" / "Reconnecting…" otherwise | Rendered inside `ArtistInfo`, at the top of Home. Shows `offAirCover` from the content file when off air |
 | `KoskaRadioMarquee` | `name w/ host` repeated 3× in a CSS marquee, or "Koska Radio is off air" | Renders a "Loading…" div in the navbar |
 | `Schedule` | Shows that haven't ended, grouped by Brussels day. Matches each event to its track (`findTrack`: same image, else same title) for genres and the artist link | Fetches the raw `getTracks` list because upcoming shows' tracks are unpublished. A track failure only hides genres and artist links. Live shows have no track. Marks the running show "ON AIR" while the station is online |
 | `ScheduleItem` | Props `time, title, artist, description, image, genres, links{type:url}`; click to expand | Omits ` w/ …` without an artist. Link icons: soundcloud/instagram/spotify/website, default `→` |
 | `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to the mix's evenings page) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
 | `lib/tracks.js` | `fetchTracks` returns the function's raw list (Schedule and Archive). `toMixes` keeps `published !== false` and maps to the Archive's `{id,title,listens,cover,link}`; `link` is always `https://evenings.fm/koska-radio/tracks/<id>` (D10; `url` is often an Instagram) | Function returns whitelisted fields only |
-| `ContentProvider` + `lib/content.js` | Fetches `koska-content.json` from Cloudinary once per page load: `background, logo, offAirCover, aboutImage, sms{heading,description,button}, showcase{title,text[],links[]}` | Each field is checked separately and falls back to `DEFAULT_CONTENT`. The version number in the address changes every 5 min, because Cloudinary's CDN caches for 30 days and ignores query strings. Wait for `loading` before showing content. After 4 s the built-in content is used |
+| `ContentProvider` + `lib/content.js` | Fetches `koska-content.json` from Cloudinary once per page load: `background, logo, offAirCover, aboutImage, sms{heading,description,button}, showcase{title,text[],links[]}` | Each field is checked separately and falls back to `DEFAULT_CONTENT` (Cloudinary URLs; no showcase, so a broken one is hidden). The version number in the address changes every 5 min, because Cloudinary's CDN caches for 30 days and ignores query strings. Wait for `loading` before showing content. After 4 s the built-in content is used |
 | `SmsSignup` | In the footer, under the image, so on Home and Archive. Heading plus evenings' signup form in an iframe, styled through its URL parameters. Texts come from `sms{heading,description,button}` in the content file | `sms: null` hides it. The iframe can't grow with its content, so its height is fixed |
 | `ArtistInfo` | `HomePlayer` plus the showcase text and links from the content file | `showcase: null` hides the text |
 | `Footer` | Static "About Us" copy + `aboutImage` from the content file | |
@@ -256,11 +259,8 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 |---|---|---|
 | `public/videos/DoomscrollShort.mp4` | **Unused** since 2026-12-30 (was the Home hero); kept for the SYSTM archive page | 24.9 MB |
 | `public/videos/waterfall.mp4` | **Unused** since 2026-12-30 (was the `Setlist` background); kept for the SYSTM archive page | 6.2 MB |
-| `src/images/koska.webp` | navbar logo | 247 KB |
-| `src/images/schedule_background.png` | `HomePlayer` offline cover | 455 KB |
-| `src/images/koska copy.jpg` | `Footer` | 254 KB |
 
-The images are all in use. The two videos come back in the Archive, from Cloudinary; then delete `public/videos/`.
+All images are in Cloudinary, with their URLs in `koska-content.json` and, as a fallback, in `lib/content.js`. The two videos come back in the Archive, from Cloudinary; then delete `public/videos/`.
 
 ---
 
@@ -352,7 +352,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 0 | Verify evenings API against real data (**read-only, no repo changes**). **Done 2026-12-28**, see §8.3 | — |
 | 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback). **Done 2026-12-28** | — |
 | 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests). **Done 2026-12-29** | 1 |
-| 3 | Content file `koska-content.json` in Cloudinary, read directly by the browser (no function). **Code live 2026-12-30** (PR #9); waiting for the owner to upload the file | 1 |
+| 3 | Content file `koska-content.json` in Cloudinary, read directly by the browser (no function). **Code live 2026-12-30** (PR #9); file uploaded and in use since 2026-12-30 | 1 |
 | 4 | Schedule tab replaces Gallery. **Done 2026-12-29** | 0, 2, 3 |
 | 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks` pagination + `getPastEvents` | 0, 1 |
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
