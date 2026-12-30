@@ -209,9 +209,9 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 - Plain global CSS, one file per component, imported from the component. **There is no CSS
   scoping**, so class names collide across files (e.g. `.loading`/`.error` in both `index.css`
   and `Marquee.css`). Grep before adding a class name.
-- Visual language: light theme (white body, `#444` navbar, greys `#333/#444/#666/#888`),
+- Visual language: light theme (greys `#333/#444/#666/#888`),
   monospace type (`"Space Mono"` declared but **never loaded**, so the browser's monospace font is used;
-  `'Courier New'` for schedule details), translucent white panels with `backdrop-filter: blur`,
+  `'Courier New'` for schedule details), "water glass" on the header, Home panel and footer (one shared rule in `index.css`: nearly clear, saturated backdrop, drifting light, still under `prefers-reduced-motion`),
   platform hover colours (SoundCloud `#ff5500`, Instagram `#e4405f`, Spotify `#1db954`).
 - Breakpoints used everywhere: `1024px`, `768px`, `480px`. Check new UI at 375 px.
 - `App.css` documents the z-index stack: navbar 1000, logos 10, main 1, page background -1.
@@ -421,7 +421,7 @@ These conflicts between the plan or architecture doc and the API guide are **fix
 
 - Archive cards show no duration (Phase 7 adds a formatted one).
 - "Space Mono" is never loaded (no `@font-face` or Google Fonts link).
-- Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error` with white text.
+- Global CSS class collisions (§3.5). In particular, `Marquee.css` redefines the global `.loading`/`.error`.
 - Node version not pinned for Netlify builds.
 
 ---
