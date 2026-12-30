@@ -6,7 +6,7 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 
 ---
 
-## Where we are and what's next (updated 2026-12-29)
+## Where we are and what's next (updated 2026-12-30)
 
 **This section sets the order of the remaining work and wins over the phase numbering and the original briefs below.** The owner's priority is the core: tracks and a schedule built from events. Keep every step small and don't over-engineer; use the briefs as reference, not as a checklist to complete.
 
@@ -14,7 +14,7 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 |---|---|
 | 0, 1, 2, 4 | **Done and live** (PRs #5 and #6, merged into `NewPages`) |
 | 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
-| 3, 10 | **Built** (Step 2, branch `cloudinary-content`): content file and page background. Waiting for uploads |
+| 3, 10 | **Code live 2026-12-30** (Step 2, PR #9): content file and page background. Waiting for uploads |
 | 8 | **Done and live 2026-12-30** (PR #7) |
 | 9 | To do, Step 3 |
 | 6, 7 | To do with the rest of 5, Step 4 |
@@ -41,7 +41,7 @@ Goes first because it needs nothing from the owner and shows air on Friday 1 Jan
 
 Goal: swap or add graphics and Home text **without a deploy**, then delete `public/videos/` and `src/images/`. `public/index.html`, `manifest.json` and `meow.ico` stay.
 
-- **D1 decided 2026-12-30:** the content file is `koska-content.json` in Cloudinary, edited by hand. The team is comfortable with JSON, so no CMS and no Netlify Blobs. **Built** on branch `cloudinary-content`; editors use `.github/content-guide.md`.
+- **D1 decided 2026-12-30:** the content file is `koska-content.json` in Cloudinary, edited by hand. The team is comfortable with JSON, so no CMS and no Netlify Blobs. **Live** since PR #9; editors use `.github/content-guide.md`.
 - **Measured 2026-12-30:** Cloudinary tells browsers to keep an image for **30 days**, so replacing a file under the same URL doesn't reach returning visitors. The content file therefore holds each graphic's **full URL including the version** (`v…`).
 - Cloudinary's servers also cache files for 30 days and ignore `?query` strings, but any version number in the path returns the newest file. The site uses one that changes every 5 minutes, so edits show within 5 minutes.
 - **Left to do:** **[HUMAN]** upload `koska-content.json` and the three graphics; then delete `src/images/` and use the Cloudinary URLs as fallbacks.

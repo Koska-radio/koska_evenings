@@ -1,8 +1,33 @@
 # CLAUDE.md — Koska Radio (koskaradio.net)
 
 Guidance for Claude Code (and other coding agents) working in this repository.
-Last verified against the code on **2026-12-29** (Phases 0, 1, 2, 4 and 8 are done and live). The evenings.fm
+Last verified against the code on **2026-12-30** (Phases 0, 1, 2, 4 and 8 are done and live). The evenings.fm
 API reference lives in `.github/evenings_API_docs.md` (verified against the official docs 2026-12-28).
+
+---
+
+## Checkpoint (2026-12-30): start here when resuming
+
+Update or replace this section at the end of each working session.
+
+**Live on koskaradio.net** (everything up to PR #9 is merged into `NewPages`):
+- Step 1: one shared player (header and Home), reconnecting, "Off air" state, ON AIR marker, no RSVP links (PR #7).
+- Step 2, code only (PR #9): `koska-content.json` support, full-width page background, "water glass" look on the header, Home panel, Schedule list and footer.
+
+**Not finished in Step 2**
+- **[HUMAN]** Upload `koska-content.json` to Cloudinary (cloud `br85x1f8`) under exactly that name. It returned 404 on 2026-12-30, so the site uses its built-in content. Starter files are on the owner's Mac in `~/Documents/koska-content/`: the JSON, `logo.webp`, `off-air-cover.png` (already inverted; the one in `src/images/` is not) and `about.jpg`.
+- Then: check that the live site reads the file and that a real edit shows up within about 5 minutes (tested so far only with other files). Once the three graphics are in Cloudinary, use their URLs as fallbacks and delete `src/images/`.
+- **[HUMAN]** New Home text to replace SYSTM's.
+
+**Next:** Step 3 (SMS signup on Home), then Step 4 (Archive and showcases). Details: "Where we are and what's next" in the implementation plan.
+
+**Not tested yet:** Safari and real phones (the water effect while scrolling, playback with the screen locked).
+
+**Small open points**
+- PR #8 (`cloudinary-content` → `main`) was opened against the wrong base. The owner can close it.
+- `netlify dev` serves `bundle.js` with a one-year cache (the `/*.js` and `/static/*` rules in `netlify.toml`), so a browser can show an old local build. Hard-refresh with Cmd+Shift+R. No permanent fix yet: those rules also apply to the live site.
+- The "About Us" drawing has a white box around it, because the image has no transparency.
+- `.vscode/` and `deno.lock` are untracked; leave them alone.
 
 ---
 
@@ -21,7 +46,7 @@ implementation plan.** These are the only project docs:
 | `CLAUDE.md` (this file) | **Single guide** to the current code, rules, evenings essentials and known issues | Current |
 | `.github/evenings_API_docs.md` | **Canonical evenings.fm API reference** for this project (endpoints, fields, rate limits, player and schedule patterns) | Verified 2026-12-28 |
 | `.github/system-design.md` | **Target architecture.** What we're building and why | Agreed, pre-implementation (2026-11-14; API corrections 2026-12-28) |
-| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0, 1, 2, 4 and 8 done and live; content file (3, part of 10) built |
+| `.github/koska-implementation-plan.md` | **Execution plan.** Phases 0–10, each a self-contained brief with acceptance criteria | Phases 0, 1, 2, 4 and 8 done and live; so is the code for the content file (3, part of 10) |
 | `.github/content-guide.md` | **For site editors:** how to change graphics and Home text through `koska-content.json` | Current |
 
 `.github/copilot-instructions.md` is only a pointer to this file; don't add guidance there.
@@ -83,6 +108,7 @@ npm run format                   # prettier --write .
 │   ├── evenings_API_docs.md       # canonical evenings.fm API reference
 │   ├── system-design.md           # target architecture
 │   ├── koska-implementation-plan.md # phased plan
+│   ├── content-guide.md           # for site editors: koska-content.json
 │   └── copilot-instructions.md    # pointer to CLAUDE.md only
 ├── netlify.toml                   # build, functions dir, headers, SPA redirect
 ├── netlify/functions/getTracks.js # ONLY serverless function: Tracks API proxy
@@ -111,7 +137,7 @@ npm run format                   # prettier --write .
 │   ├── lib/                       # shared logic, unit-tested
 │   │   ├── evenings.js            # evenings client (stream, events) + event/title/tag helpers
 │   │   ├── content.js             # content file: address, field checks, built-in fallbacks
-│   │   ├── player.js
+│   │   ├── player.js              # audio connection + reconnect logic (no React)
 │   │   ├── schedule.js            # events + tracks -> Schedule rows
 │   │   └── time.js                # Brussels-time and duration formatting
 │   ├── images/                    # 3 images, ~1 MB: built-in fallbacks for the content file
@@ -156,6 +182,8 @@ Browser ──(no auth)──────────────► api.evening
    │   NowPlayingProvider: one poll every 15s, none while the tab is hidden
    │
    ├──(<audio>)──────────────────► the stream's `streamUrl`   (PlayerProvider, only while listening)
+   │
+   ├──► res.cloudinary.com/br85x1f8 …/koska-content.json   (ContentProvider, once per page load)
    │
    └──► /.netlify/functions/getTracks ──(Bearer key)──► api.evenings.co/v1/tracks/
           (first page only = max 100 tracks, no caching)
@@ -318,7 +346,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 0 | Verify evenings API against real data (**read-only, no repo changes**). **Done 2026-12-28**, see §8.3 | — |
 | 1 | Housekeeping (untrack `build/`, `.DS_Store`; smoke test; `EVENINGS_API_KEY` fallback). **Done 2026-12-28** | — |
 | 2 | `src/lib/evenings.js` + `src/lib/time.js` (Brussels time, DST tests). **Done 2026-12-29** | 1 |
-| 3 | Content file `koska-content.json` in Cloudinary, read directly by the browser (no function). **Built 2026-12-30**; waiting for the owner to upload it | 1 |
+| 3 | Content file `koska-content.json` in Cloudinary, read directly by the browser (no function). **Code live 2026-12-30** (PR #9); waiting for the owner to upload the file | 1 |
 | 4 | Schedule tab replaces Gallery. **Done 2026-12-29** | 0, 2, 3 |
 | 5 | **Step 4, with 6 and 7** (field whitelist done). `getTracks` pagination + `getPastEvents` | 0, 1 |
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
