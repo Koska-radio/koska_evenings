@@ -17,6 +17,11 @@ const dayHeaderFormat = new Intl.DateTimeFormat("en-GB", {
   month: "long",
 });
 
+const weekdayFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIME_ZONE,
+  weekday: "short",
+});
+
 const dayKeyFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: TIME_ZONE,
   year: "numeric",
@@ -32,9 +37,12 @@ const getParts = (format, date) =>
       .map(({ type, value }) => [type, value]),
   );
 
+/** "20:00" */
+export const formatTime = (at) => timeFormat.format(new Date(at));
+
 /** "20:00–21:30" */
 export const formatTimeRange = (startAt, endAt) =>
-  [startAt, endAt].map((at) => timeFormat.format(new Date(at))).join("–");
+  `${formatTime(startAt)}–${formatTime(endAt)}`;
 
 /** "Saturday 21 November" */
 export function formatDayHeader(startAt) {
@@ -46,6 +54,20 @@ export function formatDayHeader(startAt) {
 export function brusselsDayKey(startAt) {
   const { year, month, day } = getParts(dayKeyFormat, startAt);
   return `${year}-${month}-${day}`;
+}
+
+/** Today and the days after it in Brussels: [{ day, weekday, date }]. */
+export function nextDays(count, now = new Date()) {
+  const [year, month, date] = brusselsDayKey(now).split("-").map(Number);
+  return Array.from({ length: count }, (_, i) => {
+    // Noon, so a clock change can never shift it to another day.
+    const noon = new Date(Date.UTC(year, month - 1, date + i, 12));
+    return {
+      day: brusselsDayKey(noon),
+      weekday: weekdayFormat.format(noon),
+      date: noon.getUTCDate(),
+    };
+  });
 }
 
 /** Seconds → "h:mm:ss" or "m:ss". The API uses 0 for an unknown duration. */

@@ -1,0 +1,68 @@
+/* ==========================================
+   WEEK OVERVIEW (top of the Schedule panel)
+   See-through, so the panel's water glass shows behind it
+   ========================================== */
+
+.week-overview {
+  margin-bottom: 24px;
+  color: #444;
+}
+
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border: 1px solid rgba(51, 51, 51, 0.1);
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 72px;
+  padding: 8px 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #666;
+  text-decoration: none;
+}
+
+.week-day + .week-day {
+  border-left: 1px solid rgba(51, 51, 51, 0.1);
+}
+
+.week-day.has-shows {
+  color: #333;
+  background-color: rgba(255, 255, 255, 0.45);
+  transition: background-color 0.2s ease;
+}
+
+.week-day.has-shows:hover {
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
+.week-date {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.has-shows .week-date {
+  font-weight: bold;
+}
+
+.week-time {
+  font-size: 10px;
+}
+
+.week-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 10px 0 0;
+  font-size: 11px;
+}
+
+.week-footer a {
+  color: #333;
+}

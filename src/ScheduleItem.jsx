@@ -7,7 +7,7 @@ const LINK_ICONS = {
   website: "◈",
 };
 
-/** One show in the schedule. Clicking it opens or closes the details. */
+/** One show in the schedule. Clicking its title opens or closes the details. */
 function ScheduleItem({
   time,
   title,
@@ -27,17 +27,19 @@ function ScheduleItem({
   if (onAir) classNames.push("on-air");
 
   return (
-    <li
-      className={classNames.join(" ")}
-      onClick={() => setIsExpanded(!isExpanded)}
-    >
-      <div className="schedule-item-header">
+    <li className={classNames.join(" ")}>
+      <button
+        type="button"
+        className="schedule-item-header"
+        aria-expanded={isExpanded}
+        onClick={() => setIsExpanded(!isExpanded)}
+      >
         <strong>{time}</strong>
         <span className="schedule-item-title">
           {artist ? `${title} w/ ${artist}` : title}
         </span>
         {onAir && <span className="on-air-label">ON AIR</span>}
-      </div>
+      </button>
 
       <div className="schedule-item-content">
         {image && (
@@ -63,7 +65,6 @@ function ScheduleItem({
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`link-box link-${type}`}
-                onClick={(event) => event.stopPropagation()} // keep it open
               >
                 <span className="link-icon">{LINK_ICONS[type]}</span>
                 <span className="link-label">{type}</span>

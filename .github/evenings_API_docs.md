@@ -4,7 +4,7 @@ Official API and platform reference for agents building Koska Radio integrations
 
 **Station slug:** `koska-radio`  
 **Station page:** `https://evenings.fm/koska-radio`  
-**Public schedule:** `https://evenings.fm/koska-radio/schedule`  
+**Public schedule:** `https://evenings.fm/koska-radio/schedule` (`/koska-radio/calendar` is the dashboard and needs a login)  
 **Display timezone:** `Europe/Brussels`  
 **API base:** `https://api.evenings.co/v1`  
 **Media base:** `https://media.evenings.co`  
@@ -39,7 +39,7 @@ The patterns in this guide are written for the site's current stack:
 - **Build:** Create React App (`react-scripts` 5).
 - **Network:** browser `fetch` for public Streams and Events endpoints.
 - **Server:** CommonJS Netlify Functions in `netlify/functions/` for key-bearing Tracks requests.
-- **Current routes:** `/`, `/Gallery`, `/Archive`; the planned `/Schedule` route replaces or redirects `/Gallery`.
+- **Current routes:** `/`, `/Schedule`, `/Archive`; `/Gallery` redirects to `/Schedule`.
 - **Testing:** mock `global.fetch` and `axios`; no real evenings.fm network calls.
 - **Environment:** use `EVENINGS_API_KEY` in Functions; never reference a key-bearing environment variable from `src/`.
 
@@ -60,7 +60,7 @@ React integration recommendations:
 2. The public Streams and Events APIs need no authentication.
 3. The Tracks API uses the station API key on the server only.
 4. Never use `REACT_APP_*` environment variables for secrets in Create React App `src/`. CRA bundles values referenced from `src/` into the browser.
-5. Server-side functions should prefer `EVENINGS_API_KEY` and `EVENINGS_API_URL`, with `REACT_APP_API_KEY` and `REACT_APP_API_URL` only as a migration fallback.
+5. Server-side functions read the key from `EVENINGS_API_KEY` only.
 6. Read API errors from `error`, not `title`, `message`, or the raw response body.
 7. Respect rate limits:
    - General `/v1` traffic: 100 requests/minute/IP.
