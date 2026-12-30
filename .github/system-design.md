@@ -80,16 +80,17 @@ flowchart LR
 - Data comes from the **Events API**: `GET /v1/stations/koska-radio/events?startDate=<now−6h>&endDate=<start+45d>`, with **full ISO UTC timestamps**. A bare date is read as a UTC day, not a Brussels day. It's public and needs no key, so it can be called from the browser. The API caps one request at a 45-day window and filters by **start** time, so the window starts 6 h back to include shows already on air.
 - Only events whose `endAt` is in the future are shown, ordered by `startAt`. Every occurrence of a recurring show is its own row. Occurrences share `id`, so rows are keyed by `id + startAt + endAt`.
 - Extra evenings data shown per show:
-  - the event `image` and a recurrence label ("Weekly") when present;
-- **Styling is unchanged.** The existing `ScheduleItem` component and `Gallery.css` styles are reused. Field mapping:
+  - the event `image`, when present.
+- A **week overview** above the list shows the next 7 days with their show names, from the same data. It links to the same week on evenings (`evenings.fm/koska-radio/schedule?week=<today>`).
+- Field mapping:
 
 | `ScheduleItem` prop | Source |
 |---|---|
 | `time` | `startAt`–`endAt`, formatted in Europe/Brussels with a date header per day |
 | `title` | event `title` |
-| `artist` | event `host` |
+| `artist` | event `host`, else the name after " w/ " in the title |
 | `description` | event `description` |
-| `genres` | Not available on events. Taken from the content store's artist entry if present, otherwise hidden |
+| `genres` | Not available on events. Taken from the matching track's tags, otherwise hidden |
 | `links` | The artist link from the matching track. No RSVP link (owner decision, 2026-12-30: these are scheduled shows, not events) |
 
 - Empty state: "Nothing scheduled — tune in to Always On" with the player.

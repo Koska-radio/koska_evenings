@@ -16,7 +16,7 @@ Each phase is sized for one agent session, ends with a working, deployable site,
 | 5 | **Partly done:** `getTracks` returns whitelisted fields only. No caching or `getPastEvents` yet |
 | 3, 10 | **Code live 2026-12-30** (Step 2, PR #9): content file and page background. Content file and images in Cloudinary since 2026-12-30; the videos are still to do |
 | 8 | **Done and live 2026-12-30** (PR #7) |
-| 9 | **Built 2026-12-30** (Step 3, branch `sms-signup`), not live yet |
+| 9 | **Built 2026-12-30** (Step 3, branch `code-cleanup`), not live yet |
 | 6, 7 | To do with the rest of 5, Step 4 |
 
 ### Step 1: Player, now playing and RSVP removal (Phase 8). Done and live 2026-12-30

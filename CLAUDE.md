@@ -16,18 +16,18 @@ Update or replace this section at the end of each working session.
 
 - Since 2026-12-30 the live site reads `koska-content.json` from Cloudinary: graphics and showcase text. An edit by the owner showed up without a deploy. The owner's working copy is in `~/Documents/koska-content/`.
 
-**Built on branch `code-cleanup`, not pushed or live yet** (it starts from `sms-signup`):
+**Built on branch `code-cleanup`, not pushed or live yet.** It contains everything below, including Step 3 and the older `sms-signup` and `checkpoint-docs` branches:
 - `lib/tracks.js` is the one place that loads tracks, and `src/` no longer uses axios.
 - `src/images/` is gone: the built-in graphics are Cloudinary URLs. There's no built-in showcase text any more.
 - Every component has one job and its own stylesheet (see the map in §2). Compared by screenshot with the version before: no visible changes.
 - `getTracks` is simplified: only `EVENINGS_API_KEY`, no cross-site headers, `502` on any upstream failure.
-- Schedule: a week overview, the "Brussels time" note, keyboard access and a refresh every 5 minutes.
+- Schedule: a week overview with show names, the "Brussels time" note, keyboard access and a refresh every 5 minutes.
 - The tests are in `src/tests/`, **outside git** (owner decision, 2026-12-30). They exist only on the owner's Mac; the last tracked version is in commit `76795e0`.
 
 **Not finished in Step 2**
 - **[HUMAN]** Upload the two SYSTM videos to Cloudinary (`DoomscrollShort.mp4` compressed to under 10 MB). Then delete `public/videos/` and its header rule in `netlify.toml`.
 
-**Step 3 (SMS signup): built on branch `sms-signup`, not pushed or live yet.** The branch also contains the `checkpoint-docs` commit.
+**Step 3 (SMS signup): built, in the footer. Also on `code-cleanup`.**
 - **[HUMAN]** After the preview or deploy: test a signup with a real phone number, and check that the "enter the code" step fits the 190 px form (`SmsSignup.css`). Only the first step could be checked without a number.
 - evenings' form logs a React error #418 in the console, from their page inside the iframe. It's harmless and not ours.
 
@@ -74,7 +74,7 @@ disagree, stop and report. §8 lists the known open questions.
 5. **No new npm dependencies** unless the phase allows it (Phase 3 allows `@netlify/blobs`). Prefer `fetch` and `Intl`.
 6. **Respect evenings.fm rate limits** (§5). Never call the API in a loop without a delay. Never hammer it from tests: all tests mock network.
 7. **The API key never reaches the browser.** Only Netlify Functions read it. Never reference a key-bearing env var from `src/` (CRA inlines every `REACT_APP_*` var referenced in `src/` into the public bundle).
-8. **Before finishing:** `npm run build` and, if you have `src/tests/`, `npm test -- --watchAll=false` must pass, and you end with a report (changed files, verification, acceptance criteria pass/fail, open issues, outstanding `[HUMAN]` steps).
+8. **Before finishing:** `CI=true npm run build` and, if you have `src/tests/`, `npm test -- --watchAll=false` must pass, and you end with a report (changed files, verification, acceptance criteria pass/fail, open issues, outstanding `[HUMAN]` steps).
 9. **Steps marked `[HUMAN]` are not yours.** That covers dashboards, accounts, uploads, real phone numbers and env vars in Netlify. If one blocks you, stop and report.
 
 ---
@@ -88,6 +88,7 @@ netlify dev                      # app + functions, http://localhost:8888 (reads
 npm test -- --watchAll=false     # Jest + React Testing Library, single run
 npm test -- --coverage --watchAll=false
 npm run build                    # production build to build/
+CI=true npm run build            # the same as on Netlify: a lint warning fails the build
 npm run format                   # prettier --write .
 ```
 
@@ -362,7 +363,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
 | 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done and live 2026-12-30** (PR #7) | 2 (4 for highlight) |
-| 9 | **Step 3.** SMS signup in the footer. **Built 2026-12-30** on `sms-signup`, not live yet | 1 |
+| 9 | **Step 3.** SMS signup in the footer. **Built 2026-12-30** on `code-cleanup`, not live yet | 1 |
 | 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 
 Owner decisions D0–D10 are listed at the top of the plan. D0, D6 and D8–D10 were decided on 2026-12-28. All of them:
