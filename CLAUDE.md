@@ -36,7 +36,7 @@ Update or replace this section at the end of each working session.
 **Not tested yet:** Safari and real phones (the water effect while scrolling, playback with the screen locked).
 
 **Small open points**
-- PR #8 (`cloudinary-content` → `main`) was opened against the wrong base. The owner can close it.
+- PR #8 (`cloudinary-content` → `main`) was merged by accident on 2026-12-30. Harmless: the site is built from `NewPages`, which already had those commits.
 - `netlify dev` serves `bundle.js` with a one-year cache (the `/*.js` and `/static/*` rules in `netlify.toml`), so a browser can show an old local build. Hard-refresh with Cmd+Shift+R. No permanent fix yet: those rules also apply to the live site.
 - `.vscode/` and `deno.lock` are untracked; leave them alone.
 
