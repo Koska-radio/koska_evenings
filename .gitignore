@@ -143,3 +143,6 @@ dist
 /build/
 **/.DS_Store
 .claude/
+
+# Koska: tests are kept locally only (they must be inside src/ for Create React App)
+/src/tests/
