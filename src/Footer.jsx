@@ -2,6 +2,7 @@ import React from "react";
 import "./Footer.css";
 import { useContent } from "./ContentProvider";
 import { resized } from "./lib/content";
+import SmsSignup from "./SmsSignup";
 
 function Footer() {
   const { aboutImage, loading } = useContent();
@@ -42,6 +43,7 @@ function Footer() {
             loading="lazy"
           />
         )}
+        <SmsSignup />
       </div>
     </footer>
   );

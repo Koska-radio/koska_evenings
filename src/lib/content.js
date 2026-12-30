@@ -17,7 +17,7 @@ export const DEFAULT_CONTENT = {
   offAirCover,
   aboutImage,
   sms: {
-    heading: "Get a text when we go live",
+    heading: "text me when KR is live",
     description: "At most one text a day. Reply S to stop.",
     button: "Verify number",
   },

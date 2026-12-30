@@ -1,19 +1,11 @@
 /* ==========================================
-   SMS SIGNUP (inside the ArtistInfo panel)
+   SMS SIGNUP (in the footer, under the image)
    The form itself is an evenings.fm iframe, styled through its address
    ========================================== */
 
 .sms-signup {
-  padding-bottom: 2rem;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid rgba(51, 51, 51, 0.1);
-}
-
-/* No showcase below it */
-.sms-signup:last-child {
-  padding-bottom: 0;
-  margin-bottom: 0;
-  border-bottom: none;
+  width: 100%;
+  max-width: 420px;
 }
 
 .sms-signup h2 {
@@ -26,16 +18,8 @@
 .sms-signup-form {
   display: block;
   width: 100%;
-  max-width: 420px;
   height: 190px;
   border: 0;
-}
-
-@media (max-width: 768px) {
-  .sms-signup {
-    padding-bottom: 1.5rem;
-    margin-bottom: 1.5rem;
-  }
 }
 
 @media (max-width: 480px) {

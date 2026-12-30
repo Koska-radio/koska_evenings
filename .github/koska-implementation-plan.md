@@ -51,7 +51,7 @@ Goal: swap or add graphics and Home text **without a deploy**, then delete `publ
 
 ### Step 3: SMS signup on Home (Phase 9)
 
-Built 2026-12-30 as `SmsSignup`, in the Home panel between the player and the showcase text. No separate `SignupSlot`: there's only one form, so add a container if an email form ever comes. Texts can be changed through `sms` in the content file.
+Built 2026-12-30 as `SmsSignup`, in the footer under the image (owner request), so it shows on Home and Archive. No separate `SignupSlot`: there's only one form, so add a container if an email form ever comes. Texts can be changed through `sms` in the content file.
 
 **[HUMAN]** test signup with a real phone number.
 

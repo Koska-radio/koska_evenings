@@ -131,8 +131,8 @@ npm run format                   # prettier --write .
 │   ├── HomePlayer.jsx             # Home panel: cover + evenings link, player, tracklist
 │   ├── ListenerBadge.jsx          # "N listening"
 │   ├── ContentProvider.jsx        # loads koska-content.json once, useContent()
-│   ├── ArtistInfo.jsx             # HomePlayer + SmsSignup + showcase text and links (content file)
-│   ├── SmsSignup.jsx              # evenings' SMS form (iframe) on Home
+│   ├── ArtistInfo.jsx             # HomePlayer + showcase text and links (content file)
+│   ├── SmsSignup.jsx              # evenings' SMS form (iframe), in the footer
 │   ├── Footer.jsx                 # "About Us" copy + image
 │   ├── Schedule.jsx               # upcoming shows from evenings (styles: Gallery.css)
 │   ├── ScheduleItem.jsx           # one expandable schedule row
@@ -222,8 +222,8 @@ The navbar (all pages) contains: logo (`koska.webp` as a plain `img.koska-logo`,
 | `Archive` | Grid of `div.track-item` cards: cover, title, `listens` plays. Only the hover overlay `a.track-play-overlay` is a link (to `weblink`) | Duration isn't shown: the raw-seconds value was removed in Jan 2026. Phase 7 brings it back via `formatDuration` |
 | `getAllTracks` | Maps raw track → `{id,title,weblink,duration,filetype,listens,cover:image,published}`. `weblink` is always `https://evenings.fm/koska-radio/tracks/<id>` (D10; `url` is often an Instagram). Keeps `published !== false` | Function returns whitelisted fields only |
 | `ContentProvider` + `lib/content.js` | Fetches `koska-content.json` from Cloudinary once per page load: `background, logo, offAirCover, aboutImage, sms{heading,description,button}, showcase{title,text[],links[]}` | Each field is checked separately and falls back to `DEFAULT_CONTENT`. The version number in the address changes every 5 min, because Cloudinary's CDN caches for 30 days and ignores query strings. Wait for `loading` before showing content. After 4 s the built-in content is used |
-| `SmsSignup` | Heading plus evenings' signup form in an iframe, styled through its URL parameters. Texts come from `sms{heading,description,button}` in the content file | `sms: null` hides it. The iframe can't grow with its content, so its height is fixed |
-| `ArtistInfo` | `HomePlayer`, `SmsSignup` and the showcase text and links from the content file | `showcase: null` hides the text |
+| `SmsSignup` | In the footer, under the image, so on Home and Archive. Heading plus evenings' signup form in an iframe, styled through its URL parameters. Texts come from `sms{heading,description,button}` in the content file | `sms: null` hides it. The iframe can't grow with its content, so its height is fixed |
+| `ArtistInfo` | `HomePlayer` plus the showcase text and links from the content file | `showcase: null` hides the text |
 | `Footer` | Static "About Us" copy + `aboutImage` from the content file | |
 
 ### 3.4 Netlify
@@ -358,7 +358,7 @@ any evenings integration. This section is a short summary plus Koska-specific no
 | 6 | `src/lib/archive.js`: pure join/grouping + `isAired` (100 % branch coverage) | 2, 3, 5 |
 | 7 | Archive UI, `/Archive/:showcase`, replace SYSTM block | 6 |
 | 8 | Step 1: `NowPlayingProvider`, one shared player (header + Home), listener count, on-air marker, no RSVP links. **Done and live 2026-12-30** (PR #7) | 2 (4 for highlight) |
-| 9 | **Step 3.** SMS signup on Home. **Built 2026-12-30** on `sms-signup`, not live yet | 1 |
+| 9 | **Step 3.** SMS signup in the footer. **Built 2026-12-30** on `sms-signup`, not live yet | 1 |
 | 10 | **Step 2, with Phase 3.** Cloudinary migration + docs rewrite | 3 (+ all features for docs) |
 
 Owner decisions D0–D10 are listed at the top of the plan. D0, D6 and D8–D10 were decided on 2026-12-28. All of them:
